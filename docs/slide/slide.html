@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>週轉雷達 2.0 · 不揪</title>
+<style>
+@page { size: 1600px 900px; margin: 0; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1600px; height: 900px; }
+body { background: #FAFAF7; color: #14171F; font-family: -apple-system, "PingFang TC", "Noto Sans TC", "Helvetica Neue", sans-serif; font-feature-settings: "tnum"; padding: 56px 64px 40px; display: grid; grid-template-rows: auto 1fr auto; gap: 28px; }
+.label { font-size: 13px; letter-spacing: .14em; color: #5B6270; text-transform: uppercase; font-weight: 600; }
+header { display: grid; grid-template-columns: 1fr auto; align-items: end; border-bottom: 1px solid #14171F; padding-bottom: 22px; }
+h1 { font-size: 52px; font-weight: 700; letter-spacing: -.01em; line-height: 1.1; }
+h1 span { color: #1F3A68; }
+.lede { font-size: 22px; color: #343A46; margin-top: 10px; }
+.meta { text-align: right; font-size: 15px; color: #5B6270; line-height: 1.7; }
+.meta b { color: #14171F; }
+main { display: grid; grid-template-columns: 1fr 1.35fr 1fr; gap: 0; }
+section { padding: 0 32px; border-left: 1px solid #D9DBD4; }
+section:first-child { padding-left: 0; border-left: none; }
+section:last-child { padding-right: 0; }
+h2 { font-size: 22px; font-weight: 700; margin: 8px 0 16px; }
+p, li { font-size: 17px; line-height: 1.6; color: #2A2F3A; }
+ol, ul { list-style: none; }
+li { padding: 10px 0; border-top: 1px solid #E6E7E1; }
+li:first-child { border-top: none; padding-top: 0; }
+li b { color: #14171F; }
+.step { display: inline-block; width: 26px; font-weight: 700; color: #1F3A68; }
+.figs { display: grid; grid-template-columns: 1fr 1fr; gap: 0; margin: 4px 0 18px; border-top: 1px solid #14171F; }
+.fig { padding: 14px 0 12px; border-bottom: 1px solid #E6E7E1; }
+.fig:nth-child(odd) { padding-right: 16px; }
+.fig:nth-child(even) { padding-left: 16px; border-left: 1px solid #E6E7E1; }
+.num { font-size: 40px; font-weight: 700; line-height: 1.1; letter-spacing: -.01em; }
+.num small { font-size: 18px; font-weight: 600; margin-left: 2px; }
+.risk { color: #A2322B; }
+.ok { color: #2F6B4F; }
+.cap { font-size: 14px; color: #5B6270; margin-top: 4px; line-height: 1.45; }
+.rx { font-size: 16px; line-height: 1.6; background: #F1F2EC; border-left: 3px solid #1F3A68; padding: 12px 16px; }
+.src { font-size: 13px; color: #5B6270; margin-top: 12px; line-height: 1.5; }
+footer { display: flex; justify-content: space-between; font-size: 14px; color: #5B6270; border-top: 1px solid #D9DBD4; padding-top: 14px; }
+footer b { color: #14171F; font-weight: 600; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <div class="label">AI Banking Agents · 為華南銀行設計的概念提案</div>
+    <h1>週轉雷達 2.0 <span>中小企業現金配置 Agent</span></h1>
+    <p class="lede">用上市客戶的真實月營收，提前看見週轉缺口，並直接告訴老闆：錢該怎麼放、缺口怎麼補。</p>
+  </div>
+  <div class="meta">團隊 <b>不揪</b><br>2026 臺大 × 華南 金融科技黑客松</div>
+</header>
+
+<main>
+  <section>
+    <div class="label">問題</div>
+    <h2>發薪前幾天，才發現缺錢</h2>
+    <ul>
+      <li>10–50 人的供應商用 Excel 管現金，只看「平均」入帳日。</li>
+      <li>大客戶營收下滑時，付款會變慢、訂單會縮，<b>但 Excel 看不到</b>。</li>
+      <li>缺錢時只能找家人或民間借貸；銀行 RM 往往比老闆更晚知道。</li>
+    </ul>
+    <div class="label" style="margin-top:22px">三個步驟</div>
+    <ol style="margin-top:10px">
+      <li><span class="step">1</span><b>讀訊號</b>：客戶（上市公司）每月營收公告 → 付款延遲與砍單機率</li>
+      <li><span class="step">2</span><b>算缺口</b>：1,000 條路徑 × 52 週現金模擬，P10／P50</li>
+      <li><span class="step">3</span><b>開處方</b>：三個水位怎麼配、缺口怎麼補、未來 13 週先做什麼</li>
+    </ol>
+  </section>
+
+  <section>
+    <div class="label">Demo 情境（客戶營收為證交所真實資料）</div>
+    <h2>主要客戶正崴 10 月營收年減 24.87%</h2>
+    <div class="figs">
+      <div class="fig"><div class="num risk">12/28</div><div class="cap">照現在的放法，這週起活存可能不夠付</div></div>
+      <div class="fig"><div class="num risk">649<small>萬</small></div><div class="cap">最壞情況（P10）的缺口</div></div>
+      <div class="fig"><div class="num">11<small>週</small></div><div class="cap">比 Excel 平均法更早發現（Excel 要到 3/15）</div></div>
+      <div class="fig"><div class="num ok">89% → 10%</div><div class="cap">照處方調整後，最高缺錢機率</div></div>
+    </div>
+    <div class="rx"><b>處方</b>：定存 330 萬、美元存款 180 萬、貨幣基金 100 萬搬回活存；預備水位不足的 470 萬，用「既有額度＋短期週轉金」補，成本約 NT$30,250，缺錢機率再降到 3%。融資方案一律用同一把台幣成本尺比較，民間借貸只列為對照。</div>
+  </section>
+
+  <section>
+    <div class="label">給銀行的價值</div>
+    <h2>RM 提早介入，客戶不必借民間</h2>
+    <ul>
+      <li><b>貸後預警</b>：客戶的買方一公告營收，就重算轄下 SME 的現金風險。</li>
+      <li><b>授信前置包</b>：缺口金額、期間、來源一鍵整理給 RM。</li>
+      <li><b>適合度守門</b>：超過企業風險等級的商品不會放進建議。</li>
+      <li><b>交叉經營</b>：存款、外幣、應收帳款承購、週轉金在同一份處方裡。</li>
+    </ul>
+    <div class="label" style="margin-top:22px">評審可以自己驗證</div>
+    <ul style="margin-top:10px">
+      <li>上市公司營收來自證交所 OpenAPI，可到公開資訊觀測站核對。</li>
+      <li>固定亂數種子可重現；內建自我驗算與 CSV 下載。AI 只負責白話說明，不產生數字。</li>
+    </ul>
+  </section>
+</main>
+
+<footer>
+  <span>Demo：<b>ntu-huanan-hackathon-2026.peter-genius1.workers.dev/radar/</b>　·　GitHub：<b>github.com/petercechung/ntu-huanan-hackathon-2026</b></span>
+  <span>模擬試算，非投資或授信建議；企業與交易資料皆為虛構</span>
+</footer>
+</body>
+</html>
