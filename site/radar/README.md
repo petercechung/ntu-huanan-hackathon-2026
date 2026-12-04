@@ -1,4 +1,4 @@
-# 週轉雷達 2.0 · 中小企業現金配置 Agent（Prototype）
+# 週轉雷達 · 中小企業現金配置 Agent（Prototype）
 
 模擬試算，非投資或授信建議；企業與交易資料皆為虛構（DEMO-大里精密）；上市公司營收為真實公開資料（TWSE OpenAPI t187ap05_L，115 年 10 月，`twse-revenue.js`）。示範銀行，非任何真實銀行系統。
 
