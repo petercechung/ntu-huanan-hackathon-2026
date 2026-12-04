@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>週轉雷達 2.0 · 中小企業現金配置 Agent（Prototype）</title>
+<title>週轉雷達 2.0 · 中小企業現金配置（Prototype）</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header class="top">
   <a class="back" href="../index.html">← 回總覽</a>
-  <div class="brand"><span class="logo">◎</span><div><h1>週轉雷達 <em>2.0</em></h1><p>中小企業現金配置 Agent · 用上市客戶的真實月營收，提早看見你的缺口，並告訴你錢該怎麼放</p></div></div>
+  <div class="brand"><span class="logo">週</span><div><h1>週轉雷達 <em>2.0</em></h1><p>中小企業現金配置 · 用上市客戶的真實月營收，提早看見你的缺口，並告訴你錢該怎麼放</p></div></div>
   <div class="top-actions">
     <label class="switch"><input type="checkbox" id="rmMode"><span></span> RM 顧問模式</label>
     <button id="demoBtn" class="btn primary">▶ 自動示範</button>
@@ -40,7 +40,7 @@
     </details>
 
     <details open class="box" id="boxBuyers"><summary><i>2</i>客戶（應收帳款）<small>真實上市公司</small></summary>
-      <div class="search"><input id="buyerSearch" placeholder="🔍 搜尋上市公司名稱或代號，例如 鴻準、2354" autocomplete="off"><div id="searchList" class="slist"></div></div>
+      <div class="search"><input id="buyerSearch" placeholder="搜尋上市公司名稱或代號，例如 鴻準、2354" autocomplete="off"><div id="searchList" class="slist"></div></div>
       <div id="buyerList"></div>
       <p class="src">資料：TWSE OpenAPI t187ap05_L，115 年 10 月，可至公開資訊觀測站核對。<br>貴公司與這些上市公司的交易關係為虛構示範。</p>
     </details>
@@ -64,7 +64,7 @@
       <div class="riskOut" id="riskOut"></div>
     </details>
 
-    <details class="box" id="boxParams"><summary><i>⚙</i>模型假設（全部可改）</summary>
+    <details class="box" id="boxParams"><summary><i>6</i>模型假設（全部可改）</summary>
       <table class="params" id="paramRows"></table>
     </details>
   </aside>
@@ -72,29 +72,29 @@
   <!-- ================= OUTPUT ================= -->
   <section class="out" id="out">
     <div class="hero" id="hero">
-      <div class="hero-text"><span class="eyebrow">AI 現金配置處方 · DEMO-大里精密</span><h2 id="headline">計算中…</h2><p id="subline"></p></div>
+      <div class="hero-text"><span class="eyebrow">現金配置處方 · DEMO-大里精密</span><h2 id="headline">計算中…</h2><p id="subline"></p></div>
       <div class="kpis" id="kpis"></div>
     </div>
 
-    <article class="card" id="secNow"><header><span class="num">①</span><h3>你的錢現在在哪</h3><span class="hint" id="nowHint"></span></header>
+    <article class="card" id="secNow"><header><span class="num">01</span><h3>你的錢現在在哪</h3><span class="hint" id="nowHint"></span></header>
       <div id="allocBars"></div><p class="diag" id="diag"></p>
     </article>
 
-    <article class="card" id="secTiers"><header><span class="num">②</span><h3>三個水位怎麼配</h3><span class="hint">先保營運、再留預備、剩下才去賺利息</span></header>
+    <article class="card" id="secTiers"><header><span class="num">02</span><h3>三個水位怎麼配</h3><span class="hint">先保營運、再留預備、剩下才去賺利息</span></header>
       <div class="tiers" id="tiers"></div>
       <h4>建議搬動</h4><div class="moves" id="moves"></div>
     </article>
 
-    <article class="card" id="secGap"><header><span class="num">③</span><h3>缺口怎麼補</h3><span class="hint" id="gapHint"></span></header>
+    <article class="card" id="secGap"><header><span class="num">03</span><h3>缺口怎麼補</h3><span class="hint" id="gapHint"></span></header>
       <div id="remedies"></div>
     </article>
 
-    <article class="card" id="secWeeks"><header><span class="num">④</span><h3>每週現金流怎麼排</h3><span class="hint">未來 13 週 · 顏色＝照現在放法那週錢不夠的機率，箭頭後＝照處方搬完後</span></header>
+    <article class="card" id="secWeeks"><header><span class="num">04</span><h3>每週現金流怎麼排</h3><span class="hint">未來 13 週 · 顏色＝照現在放法那週錢不夠的機率，箭頭後＝照處方搬完後</span></header>
       <div class="strip" id="strip"></div>
       <div class="todo"><h4>下個月先做這 3 件事</h4><ol id="todo"></ol></div>
     </article>
 
-    <article class="card" id="secEvidence"><header><span class="num">⑤</span><h3>證據：為什麼這樣建議</h3><span class="hint">1,000 條情境 · 固定種子可重現</span></header>
+    <article class="card" id="secEvidence"><header><span class="num">05</span><h3>證據：為什麼這樣建議</h3><span class="hint">1,000 條情境 · 固定種子可重現</span></header>
       <div class="evgrid">
         <div><svg id="fan" viewBox="0 0 640 260"></svg><div class="legend"><span class="lg band"></span>P10–P90 範圍 <span class="lg p10l"></span>P10 壞情況 <span class="lg mid"></span>P50 中位數 <span class="lg xl"></span>Excel 平均法 <span class="lg zero"></span>0 元線</div></div>
         <div class="signals" id="signals"></div>
@@ -102,19 +102,19 @@
       <div class="excel" id="excelCmp"></div>
     </article>
 
-    <article class="card ai" id="secAI"><header><span class="num">AI</span><h3>白話解釋</h3><button class="btn" id="aiBtn">請 AI 用白話說明</button></header>
-      <div id="aiOut" class="aiout">按下按鈕，AI 只會用上面算出來的數字說明，不會自己編數字。</div>
+    <article class="card ai" id="secAI"><header><span class="num">06</span><h3>白話說明</h3><button class="btn" id="aiBtn">產生白話說明</button></header>
+      <div id="aiOut" class="aiout">按下按鈕，只會用上面算出來的數字說明，不會自己編數字。</div>
     </article>
 
     <article class="card rm" id="secRM" hidden><header><span class="num">RM</span><h3>RM 顧問工作台</h3><span class="hint">商品架＋適合度檢查＋授信前置包</span></header>
-      <h4>示範銀行商品架（可編輯，⭐ 主推優先）</h4>
-      <table class="shelf"><thead><tr><th>⭐</th><th>商品</th><th>類別</th><th>風險 RR</th><th>年利率/收益</th><th>適合度</th><th></th></tr></thead><tbody id="shelfRows"></tbody></table>
+      <h4>示範銀行商品架（可編輯，主推優先）</h4>
+      <table class="shelf"><thead><tr><th>主推</th><th>商品</th><th>類別</th><th>風險 RR</th><th>年利率/收益</th><th>適合度</th><th></th></tr></thead><tbody id="shelfRows"></tbody></table>
       <div class="chips"><button id="addProd">＋ 新增商品</button></div>
       <div class="rmBtns"><button class="btn primary" id="packBtn">一鍵產生授信前置包</button><button class="btn" id="memoBtn">產生會談摘要</button><button class="btn" id="copyBtn">複製</button></div>
       <pre id="packOut" class="pack"></pre>
     </article>
 
-    <article class="card verify" id="secVerify"><header><span class="num">✓</span><h3>自己驗算</h3><span class="hint">評審可以在這裡重現每個數字</span></header>
+    <article class="card verify" id="secVerify"><header><span class="num">07</span><h3>自己驗算</h3><span class="hint">評審可以在這裡重現每個數字</span></header>
       <div class="vrow">
         <label>隨機種子 <input type="number" id="seed"></label>
         <label class="switch sm"><input type="checkbox" id="zeroVol"><span></span> 零波動（只看確定情境）</label>

@@ -26,7 +26,7 @@
   function fmt(n) { return Math.round(n).toLocaleString('zh-TW'); }
   function nt(n) { return 'NT$' + Math.round(n).toLocaleString('zh-TW'); }
   function pct(p) { return Math.round(p * 100) + '%'; }
-  function badge(y) { var c = y < -20 ? 'r' : y < 0 ? 'y' : 'g', e = y < -20 ? '🔴' : y < 0 ? '🟡' : '🟢'; return '<span class="badge ' + c + '">' + e + ' 年增 ' + (y > 0 ? '+' : '') + y.toFixed(1) + '%</span>'; }
+  function badge(y) { var c = y < -20 ? 'r' : y < 0 ? 'y' : 'g', e = '<i class="dot"></i>'; return '<span class="badge ' + c + '">' + e + '年增 ' + (y > 0 ? '+' : '') + y.toFixed(1) + '%</span>'; }
   function riskIdx() { var s = S.answers[0] + S.answers[1] + S.answers[2]; return s <= 1 ? 0 : s <= 4 ? 1 : 2; }
   function countUp(el, to, suffix) {
     var from = +el.dataset.v || 0; el.dataset.v = to; var t0 = performance.now();
@@ -205,13 +205,13 @@
       var ok = list.filter(function (p) { return p.rr <= cap; });
       return list.map(function (p) {
         var blk = p.rr > cap;
-        return '<div class="prod' + (blk ? ' blk' : '') + '"><span>' + (p.star ? '⭐ ' : '') + (blk ? '⛔ ' : '') + esc(p.name) + ' <small>RR' + p.rr + '</small></span><b>' + (blk ? '超過 KYC 上限 RR' + cap : (typeof amt === 'object' ? (amt[p.cat] > 0 && ok.filter(function (z) { return z.cat === p.cat; })[0] === p ? fmt(amt[p.cat]) + ' 萬 · ' : '') : (p === ok[0] && amt > 0 ? fmt(amt) + ' 萬 · ' : '')) + p.rate + '%') + '</b></div>';
+        return '<div class="prod' + (blk ? ' blk' : '') + '"><span>' + (p.star ? '<i class="star">主推</i>' : '') + (blk ? '<i class="blkm">擋</i>' : '') + esc(p.name) + ' <small>RR' + p.rr + '</small></span><b>' + (blk ? '超過 KYC 上限 RR' + cap : (typeof amt === 'object' ? (amt[p.cat] > 0 && ok.filter(function (z) { return z.cat === p.cat; })[0] === p ? fmt(amt[p.cat]) + ' 萬 · ' : '') : (p === ok[0] && amt > 0 ? fmt(amt) + ' 萬 · ' : '')) + p.rate + '%') + '</b></div>';
       }).join('');
     }
     var idleTot = plan.rec.tdLong + plan.rec.usd + plan.rec.bond;
     $('#tiers').innerHTML =
       '<div class="tier t1"><div class="tn">營運水位 → 活存</div><div class="tv" id="tv1"></div><div class="tw">未來 3 個月壞情況（P10）最多要先墊 ' + fmt(r.need13P10) + ' 萬，或至少 1 個月固定支出 ' + fmt(plan.fixed) + ' 萬，再加 1 成。</div><div class="prods">' + prodsFor(['活存'], plan.rec.cash) + '</div></div>' +
-      '<div class="tier t2"><div class="tn">預備水位 → 貨幣基金／可解約定存</div><div class="tv" id="tv2"></div><div class="tw">' + (plan.short > 0 ? '<b style="color:#be123c">目標 ' + fmt(plan.reserve) + ' 萬，目前只放得下 ' + fmt(plan.rec.mmf + plan.rec.tdShort) + ' 萬，差額見 ③。</b>' : '') + '一年內 P10 最深缺口超出營運水位的部分，加 ' + Math.round(plan.risk.margin * 100) + '% 安全邊際＋' + plan.risk.baseMonths + ' 個月固定支出。隨時可贖回。</div><div class="prods">' + prodsFor(['貨幣基金', '短期定存'], { '貨幣基金': plan.rec.mmf, '短期定存': plan.rec.tdShort }) + '</div></div>' +
+      '<div class="tier t2"><div class="tn">預備水位 → 貨幣基金／可解約定存</div><div class="tv" id="tv2"></div><div class="tw">' + (plan.short > 0 ? '<b style="color:#A23B32">目標 ' + fmt(plan.reserve) + ' 萬，目前只放得下 ' + fmt(plan.rec.mmf + plan.rec.tdShort) + ' 萬，差額見 ③。</b>' : '') + '一年內 P10 最深缺口超出營運水位的部分，加 ' + Math.round(plan.risk.margin * 100) + '% 安全邊際＋' + plan.risk.baseMonths + ' 個月固定支出。隨時可贖回。</div><div class="prods">' + prodsFor(['貨幣基金', '短期定存'], { '貨幣基金': plan.rec.mmf, '短期定存': plan.rec.tdShort }) + '</div></div>' +
       '<div class="tier t3"><div class="tn">閒置資金 → 賺利息</div><div class="tv" id="tv3"></div><div class="tw">' + (idleTot > 0 ? '一年內用不到的錢：6–12 個月定存' + (plan.rec.usd ? '、美元定存 ' + fmt(plan.rec.usd) + ' 萬（剛好付進口料）' : '') + (plan.rec.bond ? '、債券基金 ' + fmt(plan.rec.bond) + ' 萬' : '') + '。' : '目前沒有閒置資金——先把缺口補好再談投資。') + '</div><div class="prods">' + prodsFor(['定存', '美元定存', '債券基金', '股票型'], { '定存': plan.rec.tdLong, '美元定存': plan.rec.usd, '債券基金': plan.rec.bond }) + '</div></div>';
     countUp($('#tv1'), plan.rec.cash, '<u>萬</u>'); countUp($('#tv2'), plan.rec.mmf + plan.rec.tdShort, '<u>萬</u>'); countUp($('#tv3'), idleTot, '<u>萬</u>');
     var WHY = { '活存': '補足營運水位，' + (pay1 ? pay1.date + ' 發薪前到位' : '先保發薪'), '貨幣基金': '預備水位：T+1 可贖回，利率比活存高', '定存': '一年內用不到，鎖 6–12 個月定存', '美元存款': '支應每月美元進口料，免換匯來回損失', '債券基金': '風險偏好允許的範圍內提高收益' };
@@ -222,7 +222,7 @@
     // ---- ③ remedies ----
     if (!rem.list.length) {
       $('#gapHint').textContent = '';
-      $('#remedies').innerHTML = '<div class="empty">✅ P10 情境下 52 週都沒有缺口，不需要融資。若要擴產，可先用 RM 模式看可擔保餘值 ' + fmt(S.company.propValue * 0.7 - S.company.mortgage) + ' 萬。</div>';
+      $('#remedies').innerHTML = '<div class="empty"><i class="dot g"></i>P10 情境下 52 週都沒有缺口，不需要融資。若要擴產，可先用 RM 模式看可擔保餘值 ' + fmt(S.company.propValue * 0.7 - S.company.mortgage) + ' 萬。</div>';
     } else {
       $('#gapHint').textContent = '照 ② 搬完後重跑：剩餘 P10 缺口 ' + fmt(rem.residual) + ' 萬、預備水位差 ' + fmt(rem.short) + ' 萬 → 要補 ' + fmt(rem.gap) + ' 萬 · ' + E.md(rem.d0) + ' 起約 ' + rem.weeks + ' 週';
       var maxC = Math.max.apply(null, rem.list.map(function (x) { return x.cost; }));
@@ -231,7 +231,7 @@
         return '<div class="rem' + (i === 0 && x.ok ? ' best' : '') + (x.feasible ? '' : ' no') + '"><div class="rk">' + (i + 1) + '</div>' +
           '<div class="rn"><b>' + x.name + (i === 0 && x.ok ? '<span class="tag">建議</span>' : '') + (!x.bank ? '<span class="tag red">對照</span>' : '') + (!x.feasible ? '<span class="tag gray">不夠補</span>' : '') + '</b><small>' + (x.bank ? '示範銀行可辦' : '非銀行') + '</small></div>' +
           '<div class="rd">' + esc(x.detail) + '</div>' +
-          '<div class="rc"><b>' + nt(x.cost) + '</b><div class="pbar"><i style="width:' + (x.cost / maxC * 100) + '%;background:#94a3b8"></i></div><small>預估總成本</small></div>' +
+          '<div class="rc"><b>' + nt(x.cost) + '</b><div class="pbar"><i style="width:' + (x.cost / maxC * 100) + '%;background:#9A9A93"></i></div><small>預估總成本</small></div>' +
           '<div class="rp">補完後最高缺錢機率<br><b style="color:' + col + '">' + pct(rem.pBefore) + ' → ' + pct(x.pAfter) + '</b></div></div>';
       }).join('') + '<p class="src">排序規則：先看「補完後缺錢機率 ≤ 20% 且金額夠」，再比 NT$ 成本；民間借貸只當對照。成本＝利息＋手續費（承購依模擬的實際收款日計息）。</p>';
     }
@@ -240,15 +240,15 @@
     var P = r.params;
     var strip = '';
     for (var w = 0; w < 13; w++) {
-      var x = r.weeks[w], pn = x.pNeg, bg = pn < 0.02 ? '#ecfdf5' : pn < 0.1 ? '#fef9c3' : pn < 0.3 ? '#fed7aa' : '#fecdd3';
+      var x = r.weeks[w], pn = x.pNeg, bg = pn < 0.02 ? '#FFFFFF' : pn < 0.1 ? '#F4F0DC' : pn < 0.3 ? '#F3E6D6' : '#F4E1DE';
       var evs = r.events.filter(function (e) { return Math.floor(e.day / 7) === w; });
       var recs = {};
       r.invoices.forEach(function (iv) { var b = inp.buyers[iv.bi], d = iv.due + buyerFx(b).delay; if (Math.floor(d / 7) === w) recs[b.name] = (recs[b.name] || 0) + iv.base * (iv.past ? 1 : (1 - buyerFx(b).cut / 100)); });
-      strip += '<div class="wk" style="background:' + bg + '" title="P10 ' + fmt(x.p10) + ' / P50 ' + fmt(x.p50) + ' 萬"><div class="wd">' + x.label + '</div><div class="wp" style="color:' + (pn >= 0.1 ? '#be123c' : '#047857') + '" title="照現在放法 → 照處方搬完後">' + pct(pn) + '<span class="wa">→' + pct(o.after.weeks[w].pNeg) + '</span></div>' +
-        evs.map(function (e) { var nm = e.name.replace(/（.*）/, '').replace(/[＋、].*$/, ''); return '<div class="ev ' + (e.payroll ? 'pay' : e.amt > 0 ? 'inc' : '') + '" title="' + esc(e.name) + ' ' + fmt(Math.abs(e.amt)) + ' 萬">' + (e.payroll ? '💰' : e.tax ? '🧾' : e.amt > 0 ? '＋' : '−') + esc(nm.slice(0, 4)) + ' ' + fmt(Math.abs(e.amt)) + '</div>'; }).join('') +
-        Object.keys(recs).filter(function (n) { return recs[n] > 80; }).map(function (n) { return '<div class="ev inc" title="預計收到 ' + esc(n) + ' 貨款 ' + fmt(recs[n]) + ' 萬（期望值）">⬇' + esc(n) + ' ' + fmt(recs[n]) + '</div>'; }).join('') + '</div>';
+      strip += '<div class="wk" style="background:' + bg + '" title="P10 ' + fmt(x.p10) + ' / P50 ' + fmt(x.p50) + ' 萬"><div class="wd">' + x.label + '</div><div class="wp" style="color:' + (pn >= 0.1 ? '#A23B32' : '#2F6B4F') + '" title="照現在放法 → 照處方搬完後">' + pct(pn) + '<span class="wa">→' + pct(o.after.weeks[w].pNeg) + '</span></div>' +
+        evs.map(function (e) { var nm = e.name.replace(/（.*）/, '').replace(/[＋、].*$/, ''); return '<div class="ev ' + (e.payroll ? 'pay' : e.amt > 0 ? 'inc' : '') + '" title="' + esc(e.name) + ' ' + fmt(Math.abs(e.amt)) + ' 萬">' + (e.payroll ? '薪 ' : e.tax ? '稅 ' : e.amt > 0 ? '＋' : '−') + esc(nm.slice(0, 4)) + ' ' + fmt(Math.abs(e.amt)) + '</div>'; }).join('') +
+        Object.keys(recs).filter(function (n) { return recs[n] > 80; }).map(function (n) { return '<div class="ev inc" title="預計收到 ' + esc(n) + ' 貨款 ' + fmt(recs[n]) + ' 萬（期望值）">↓' + esc(n) + ' ' + fmt(recs[n]) + '</div>'; }).join('') + '</div>';
     }
-    strip += '<div class="wk legendwk"><div class="wd">怎麼看</div><div class="ev pay">💰 發薪</div><div class="ev inc">⬇ 預計收款</div><div class="ev">− 支出</div><div class="ev">44%→0% 缺錢機率</div></div>';
+    strip += '<div class="wk legendwk"><div class="wd">怎麼看</div><div class="ev pay">薪 發薪</div><div class="ev inc">↓ 預計收款</div><div class="ev">− 支出</div><div class="ev">44%→0% 缺錢機率</div></div>';
     $('#strip').innerHTML = strip;
     var todo = [];
     var mvTxt = plan.moves.slice(0, 3).map(function (m) { return m.from + ' ' + fmt(m.amt) + ' 萬 → ' + m.to; }).join('、');
@@ -315,7 +315,7 @@
       '建議三步：①' + (f.建議搬動.length ? f.建議搬動.join('、') : '維持配置') + '，讓活存撐住營運水位 ' + f.營運水位萬 + ' 萬，最高缺錢機率 ' + f.搬動前缺錢機率 + ' → ' + f.搬動後缺錢機率 + '；② ' + (OUT.rem.list.length ? '預備水位不足的 ' + fmt(OUT.rem.gap) + ' 萬用「' + f.建議融資 + '」補，補完缺錢機率降到 ' + f.補後缺錢機率 : '不需要借錢') + '；③ 盯 ' + f.最弱買方 + ' 下個月的營收公告，我會自動重算。';
   }
   $('#aiBtn').onclick = async function () {
-    var box = $('#aiOut'); box.textContent = 'AI 思考中…';
+    var box = $('#aiOut'); box.textContent = '產生說明中…';
     var f = facts();
     var res = await LLM.chat({ system: '你是銀行的中小企業現金管理顧問。用台灣口語繁體中文，對工廠老闆說明。只能使用提供的 facts 中的數字，不可自行推算或新增任何數字。150 字內，分三段：發生什麼事、為什麼、先做什麼。',
       prompt: 'facts = ' + JSON.stringify(f), mock: mockText(), mockKey: 'radar2.explain.' + f.缺口日 + '.' + f.P10最壞缺口萬 + '.' + f.建議搬動.join('') + '.' + f.建議融資 });
@@ -331,7 +331,7 @@
       return '<tr><td><input type="checkbox" data-s="' + i + '" data-k="star"' + (p.star ? ' checked' : '') + ' style="width:auto"></td><td><input data-s="' + i + '" data-k="name" value="' + esc(p.name) + '"></td>' +
         '<td><select data-s="' + i + '" data-k="cat">' + ['活存', '貨幣基金', '短期定存', '定存', '美元定存', '債券基金', '股票型'].map(function (c) { return '<option' + (c === p.cat ? ' selected' : '') + '>' + c + '</option>'; }).join('') + '</select></td>' +
         '<td><input type="number" min="1" max="5" data-s="' + i + '" data-k="rr" value="' + p.rr + '" style="width:52px"></td><td><input type="number" step="0.1" data-s="' + i + '" data-k="rate" value="' + p.rate + '" style="width:64px"></td>' +
-        '<td class="fit">' + (p.rr > cap ? '⛔ 超過企業 KYC 上限 RR' + cap + '，系統擋下' : '✅ 適合') + '</td><td><button class="x" data-dels="' + i + '">×</button></td></tr>';
+        '<td class="fit">' + (p.rr > cap ? '<span class="st bad"><i class="dot r"></i>超過企業 KYC 上限 RR' + cap + '，系統擋下</span>' : '<span class="st ok"><i class="dot g"></i>適合</span>') + '</td><td><button class="x" data-dels="' + i + '">×</button></td></tr>';
     }).join('');
   }
   $('#shelfRows').addEventListener('change', function (ev) { var t = ev.target; if (t.dataset.s == null) return; var p = S.shelf[+t.dataset.s], k = t.dataset.k; p[k] = k === 'star' ? t.checked : (k === 'rr' || k === 'rate') ? +t.value : t.value; render(); });
@@ -369,7 +369,7 @@
   $('#seed').value = S.seed;
   $('#seed').addEventListener('input', function () { S.seed = +this.value || 1; schedule(); });
   $('#zeroVol').addEventListener('change', function () { S.zeroVol = this.checked; schedule(); });
-  $('#testBtn').onclick = function () { var t = E.selfTest(input()); $('#testOut').textContent = (t.ok ? '全部通過 ✅' : '有項目未通過 ❌') + '\n' + t.text; };
+  $('#testBtn').onclick = function () { var t = E.selfTest(input()); $('#testOut').textContent = (t.ok ? '全部通過 [PASS]' : '有項目未通過 [FAIL]') + '\n' + t.text; };
   $('#csvBtn').onclick = function () {
     var r = OUT.res, ex = OUT.excel, lines = ['week,start,p10,p50,p90,prob_negative,excel_avg'];
     r.weeks.forEach(function (x, i) { lines.push([i + 1, E.ymd(i * 7), x.p10.toFixed(2), x.p50.toFixed(2), x.p90.toFixed(2), x.pNeg.toFixed(4), ex.weeks[i].p50.toFixed(2)].join(',')); });
@@ -393,8 +393,8 @@
     var wb = OUT.inp.buyers.slice().sort(function (a, b) { return a.yoy - b.yoy; })[0], base0 = OUT;
     var steps = [
       [null, '這是 DEMO-大里精密：35 人的 CNC 零件廠，客戶都是上市公司。', '虛構企業 · 上市公司營收為真實公開資料', function () { window.scrollTo({ top: 0, behavior: 'smooth' }); }],
-      ['#hero', 'Agent 先講結論：' + (OUT.res.firstGap >= 0 ? OUT.res.weeks[OUT.res.firstGap].label + ' 起活存可能不夠，' + (OUT.plan.moves.length ? '先搬 ' + fmt(OUT.plan.moves.reduce(function (t, m) { return t + m.amt; }, 0)) + ' 萬、' : '') + '缺錢機率 ' + pct(OUT.res.maxPNeg) + ' → ' + pct(OUT.after.maxPNeg) + '。' : '一年內不缺錢，閒錢照水位去賺利息。'), '上面一行是「發生什麼事」，下面一行是「怎麼做」'],
-      ['#boxBuyers', '原因在這：' + wb.name + ' 10 月營收年增 ' + wb.yoy.toFixed(1) + '%——這是 TWSE 公開資料，評審可以去公開資訊觀測站查。', '🔴 年增 < −20%　🟡 < 0　🟢 ≥ 0'],
+      ['#hero', '先講結論：' + (OUT.res.firstGap >= 0 ? OUT.res.weeks[OUT.res.firstGap].label + ' 起活存可能不夠，' + (OUT.plan.moves.length ? '先搬 ' + fmt(OUT.plan.moves.reduce(function (t, m) { return t + m.amt; }, 0)) + ' 萬、' : '') + '缺錢機率 ' + pct(OUT.res.maxPNeg) + ' → ' + pct(OUT.after.maxPNeg) + '。' : '一年內不缺錢，閒錢照水位去賺利息。'), '上面一行是「發生什麼事」，下面一行是「怎麼做」'],
+      ['#boxBuyers', '原因在這：' + wb.name + ' 10 月營收年增 ' + wb.yoy.toFixed(1) + '%——這是 TWSE 公開資料，評審可以去公開資訊觀測站查。', '● 紅：年增 < −20%　● 黃：< 0　● 綠：≥ 0'],
       ['#secNow', '① 你的錢現在在哪：' + (OUT.plan.cur.cash < OUT.plan.op ? '活存太薄，錢鎖在定存、美元和基金。' : '活存放太多，閒錢沒在賺利息。'), '現在 vs 建議，一眼看出差在哪'],
       ['#secTiers', '② 三個水位：營運水位放活存、預備水位放貨幣基金、閒置的才去賺利息。', '每個數字都來自 1,000 條情境的 P10'],
       ['#secGap', '③ 缺口怎麼補：同一把 NT$ 尺比較銀行方案，連民間借貸也列出來當對照。', '每個方案都重跑模擬，看補完後的缺錢機率'],
@@ -405,8 +405,8 @@
         return '景氣下滑：最壞缺口 ' + fmt(a) + ' → ' + fmt(b) + ' 萬，處方改成搬 ' + fmt(mv) + ' 萬、融資 ' + fmt(OUT.rem.gap || 0) + ' 萬。' + (b < a ? '訂單少、原料也少買，短期現金反而鬆一點——但一年後營收變少。' : '');
       }, '每個輸入一改，整套配置和融資都重算', null, 5200],
       ['#boxGrowth', '換回「接大單成長」的情境。', '', function () { setPreset('grow'); }],
-      ['#secAI', 'AI 用白話解釋給老闆聽——只能用上面算出來的數字，不會自己編。', 'LLM 不可用時，自動用由數字產生的範本', function () { $('#aiBtn').click(); }],
-      ['#secRM', '切到 RM 模式：商品架有適合度檢查，超過 KYC 上限的商品直接被擋下。', '⭐ 主推商品優先，⛔ 不適合的不會出現在建議裡', function () { $('#rmMode').checked = true; $('#secRM').hidden = false; drawShelf(); }],
+      ['#secAI', '白話說明給老闆聽——只能用上面算出來的數字，不會自己編。', 'LLM 不可用時，自動用由數字產生的範本', function () { $('#aiBtn').click(); }],
+      ['#secRM', '切到 RM 模式：商品架有適合度檢查，超過 KYC 上限的商品直接被擋下。', '主推商品優先，不適合的不會出現在建議裡', function () { $('#rmMode').checked = true; $('#secRM').hidden = false; drawShelf(); }],
       ['#secRM', '一鍵產生授信前置包，RM 不用再一份份整理文件。', '', function () { $('#packBtn').click(); }],
       ['#secVerify', '最後，所有數字都能自己驗算：固定種子、零波動檢查、下載 CSV。', '', function () { $('#testBtn').click(); }],
       [null, '週轉雷達 2.0：用客戶的公開營收，提早看見缺口，告訴你錢該怎麼放。', '示範銀行 · 模擬試算，非投資或授信建議', function () { $('#rmMode').checked = false; $('#secRM').hidden = true; window.scrollTo({ top: 0, behavior: 'smooth' }); }]
