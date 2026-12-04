@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LifePath · AI 配置教練｜教你把錢配好（Prototype）</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <svg viewBox="0 0 32 32" class="logo" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#2DD4BF"/><stop offset="1" stop-color="#E9C46A"/></linearGradient></defs><rect x="1" y="1" width="30" height="30" rx="9" fill="#0F1D36" stroke="url(#lg)" stroke-width="1.5"/><path d="M7 23 C12 22 13 15 17 14 S22 11 25 8" fill="none" stroke="url(#lg)" stroke-width="2.6" stroke-linecap="round"/><circle cx="25" cy="8" r="2.4" fill="#E9C46A"/></svg>
+    <div><b>LifePath</b><span>AI 配置教練</span></div>
+  </div>
+  <div class="persona" id="persona"></div>
+  <div class="actions">
+    <button class="ghost" id="openData">✎ 我的資料</button>
+    <button class="ghost" id="openVerify">🔍 自己驗算</button>
+    <label class="toggle"><input type="checkbox" id="advisorMode"><span></span>顧問模式</label>
+    <button class="primary" id="demoBtn">▶ 自動示範</button>
+  </div>
+</header>
+<div class="disclaimer">模擬試算，非投資建議；客戶資料皆為虛構 · 示範銀行</div>
+
+<main class="layout">
+  <section class="chat" id="chatCol">
+    <div class="thread" id="thread"></div>
+    <form class="composer" id="composer" autocomplete="off">
+      <input id="ask" placeholder="問教練任何問題，例如「為什麼不全部放定存？」">
+      <button type="submit" class="primary sm">送出</button>
+    </form>
+  </section>
+
+  <aside class="plan" id="plan">
+    <div class="plan-head">
+      <div>
+        <div class="eyebrow">我的資產配置處方</div>
+        <h2 id="planTitle">跟著教練一步步完成</h2>
+      </div>
+      <div class="progress"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" class="pg-bg"/><circle cx="18" cy="18" r="15" class="pg-fg" id="pgRing"/></svg><span id="pgTxt">0/6</span></div>
+    </div>
+    <div class="plan-body" id="planBody"></div>
+    <div class="plan-foot">
+      <button class="primary wide" id="applyBtn" disabled>套用這個配置</button>
+      <button class="ghost" id="printBtn" disabled>🖨 列印摘要</button>
+    </div>
+    <div class="stamp" id="stamp" hidden>已套用 ✓</div>
+  </aside>
+</main>
+
+<!-- ============ Drawer: data / advisor / verify ============ -->
+<div class="scrim" id="scrim" hidden></div>
+<aside class="drawer" id="drawer" aria-hidden="true">
+  <div class="drawer-head">
+    <div class="tabs" id="tabs">
+      <button data-tab="data" class="on">我的資料</button>
+      <button data-tab="advisor" id="tabAdvisor" hidden>顧問工具</button>
+      <button data-tab="verify">自己驗算</button>
+    </div>
+    <button class="x" id="closeDrawer" title="關閉">✕</button>
+  </div>
+  <div class="drawer-body">
+    <div class="tab" data-pane="data">
+      <h4>基本</h4>
+      <div class="grid2">
+        <label>目前年齡<input type="number" id="age" min="20" max="60"></label>
+        <label>想幾歲退休<input type="number" id="retireAge" min="40" max="70"></label>
+        <label>目前生活費（萬/年）<input type="number" id="living" min="0"></label>
+        <label>退休後生活費（萬/年）<input type="number" id="retireSpend" min="0"></label>
+        <label>65 歲起勞保年金（萬/月）<input type="number" id="pension" min="0" step="0.5"></label>
+        <label>通膨 %<input type="number" id="infl" step="0.1"></label>
+      </div>
+      <h4>家庭年收入曲線 <small>拖曳圓點調整</small></h4>
+      <svg id="salarySvg" viewBox="0 0 400 170"></svg>
+      <div class="chips sm" id="curvePresets">
+        <button data-curve="steady">穩定成長</button><button data-curve="fast">快速升遷</button>
+        <button data-curve="flat">持平</button><button data-curve="startup">創業起伏</button>
+      </div>
+      <h4>人生事件 <small>起訖同一年＝一次性；不同年＝每年</small></h4>
+      <table class="tbl"><thead><tr><th>事件</th><th>萬</th><th>起</th><th>迄</th><th></th></tr></thead><tbody id="eventRows"></tbody></table>
+      <div class="chips sm" id="eventPresets">
+        <button data-ev="car">＋換車</button><button data-ev="kid">＋小孩教育</button><button data-ev="trip">＋每年旅遊</button>
+        <button data-ev="inherit">＋繼承收入</button><button data-ev="custom">＋自訂</button>
+      </div>
+      <h4>現有資產（萬）</h4>
+      <div class="grid3">
+        <label>台幣存款<input type="number" data-asset="cash"></label>
+        <label>債券／基金<input type="number" data-asset="bond"></label>
+        <label>台股<input type="number" data-asset="twEq"></label>
+        <label>全球股票<input type="number" data-asset="glEq"></label>
+        <label>外幣（台幣計）<input type="number" data-asset="usd"></label>
+        <label>房地產市值<input type="number" data-asset="reValue"></label>
+        <label>房貸餘額<input type="number" data-asset="reMortgage"></label>
+        <label>房貸年繳<input type="number" data-asset="mortgagePay"></label>
+        <label>房貸繳到幾歲<input type="number" data-asset="payoffAge"></label>
+        <label>保單價值<input type="number" data-asset="insCV"></label>
+        <label>年繳保費<input type="number" data-asset="premium"></label>
+        <label>保費繳到幾歲<input type="number" data-asset="premiumUntil"></label>
+      </div>
+      <h4>風險屬性（KYC）</h4>
+      <div class="kyc" id="kycDrawer"></div>
+    </div>
+
+    <div class="tab" data-pane="advisor" hidden>
+      <h4>示範銀行商品架 <small>勾選＝主推；超過客戶 KYC 上限者自動排除</small></h4>
+      <table class="tbl"><thead><tr><th>主推</th><th>商品</th><th>類別</th><th>RR</th><th>適合度</th><th></th></tr></thead><tbody id="shelfRows"></tbody></table>
+      <div class="addp">
+        <input id="np_name" placeholder="新增商品名稱">
+        <select id="np_cls"><option value="cash">現金</option><option value="bond">債券</option><option value="twEq">台股</option><option value="glEq">全球股票</option><option value="usd">外幣</option><option value="ins">保險</option></select>
+        <select id="np_rr"><option>1</option><option>2</option><option>3</option><option selected>4</option><option>5</option></select>
+        <button class="ghost sm" id="np_add">新增</button>
+      </div>
+      <h4>理專備註</h4>
+      <textarea id="notes" rows="3" placeholder="例如：客戶希望 5 年內買房，下次會談確認頭期款來源"></textarea>
+      <button class="primary sm" id="summaryBtn">產生會談摘要</button>
+      <pre class="out" id="summaryOut" hidden></pre>
+    </div>
+
+    <div class="tab" data-pane="verify" hidden>
+      <h4>模擬設定</h4>
+      <div class="grid3">
+        <label>隨機種子<input type="number" id="seed"></label>
+        <label>路徑數<select id="paths"><option value="500">500</option><option value="1000" selected>1000</option><option value="2000">2000</option></select></label>
+        <label class="chk"><input type="checkbox" id="zeroVol"> 零波動（可手算）</label>
+      </div>
+      <div class="row"><button class="ghost sm" id="selfTest">執行引擎自我測試</button><button class="ghost sm" id="csvBtn">下載 P10/P50/P90 CSV</button></div>
+      <pre class="out" id="selfTestOut">按「執行引擎自我測試」：引擎與封閉解比對。</pre>
+      <h4>每月要存多少？（本頁自訂公式，非引擎）</h4>
+      <div class="formula">
+        n = 目標年齡 − 現在年齡；FV = 金額 × (1+通膨)<sup>n</sup><br>
+        r = n&lt;3 定存報酬；n&lt;10 債券報酬；否則 60% 股票＋40% 債券<br>
+        已從存款預留的金額 E 以 r 成長：剩餘 FV′ = FV − E×(1+r)<sup>n</sup><br>
+        每月 = FV′ ÷ [((1+r)<sup>n</sup> − 1) ÷ r] ÷ 12（r≈0 時用 FV′÷n÷12）
+      </div>
+      <pre class="out" id="formulaOut"></pre>
+      <h4>報酬假設（年化 %）</h4>
+      <table class="tbl"><thead><tr><th>資產</th><th>預期報酬</th><th>波動</th></tr></thead><tbody id="assumpRows"></tbody></table>
+    </div>
+  </div>
+</aside>
+
+<div class="caption" id="caption" hidden></div>
+<div class="toast" id="toast" hidden></div>
+
+<script src="../lifepath/engine.js"></script>
+<script src="../shared/llm.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

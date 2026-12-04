@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>週轉雷達 2.0 · 中小企業現金配置 Agent（Prototype）</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <a class="back" href="../index.html">← 回總覽</a>
+  <div class="brand"><span class="logo">◎</span><div><h1>週轉雷達 <em>2.0</em></h1><p>中小企業現金配置 Agent · 用上市客戶的真實月營收，提早看見你的缺口，並告訴你錢該怎麼放</p></div></div>
+  <div class="top-actions">
+    <label class="switch"><input type="checkbox" id="rmMode"><span></span> RM 顧問模式</label>
+    <button id="demoBtn" class="btn primary">▶ 自動示範</button>
+  </div>
+</header>
+<div class="disclaimer">模擬試算，非投資或授信建議；企業與交易資料皆為虛構；上市公司營收為真實公開資料（TWSE OpenAPI）。示範銀行 · Prototype</div>
+
+<main class="layout">
+  <!-- ================= INPUTS ================= -->
+  <aside class="inputs" id="inputs">
+    <div class="persona"><b id="personaName"></b><span>可直接修改下方所有數字，右邊即時重算</span></div>
+
+    <details open class="box" id="boxCo"><summary><i>1</i>公司現況<small>萬元</small></summary>
+      <div class="grid2">
+        <label>活存<input type="number" data-co="cash"></label>
+        <label>定存<input type="number" data-co="td"></label>
+        <label>貨幣基金／短投<input type="number" data-co="mmf"></label>
+        <label>美元存款（折台幣）<input type="number" data-co="usd"></label>
+        <label>定存利率 %<input type="number" step="0.1" data-co="tdRate"></label>
+        <label>每月美元應付（進口料）<input type="number" id="usdPayable"></label>
+        <label>廠房估值<input type="number" data-co="propValue"></label>
+        <label>房貸餘額<input type="number" data-co="mortgage"></label>
+        <label>既有額度<input type="number" data-co="creditLimit"></label>
+        <label>已動用<input type="number" data-co="creditUsed"></label>
+        <label>額度利率 %<input type="number" step="0.1" data-co="creditRate"></label>
+        <label class="ro">可擔保餘值<output id="collateral"></output></label>
+      </div>
+    </details>
+
+    <details open class="box" id="boxBuyers"><summary><i>2</i>客戶（應收帳款）<small>真實上市公司</small></summary>
+      <div class="search"><input id="buyerSearch" placeholder="🔍 搜尋上市公司名稱或代號，例如 鴻準、2354" autocomplete="off"><div id="searchList" class="slist"></div></div>
+      <div id="buyerList"></div>
+      <p class="src">資料：TWSE OpenAPI t187ap05_L，115 年 10 月，可至公開資訊觀測站核對。<br>貴公司與這些上市公司的交易關係為虛構示範。</p>
+    </details>
+
+    <details open class="box" id="boxGrowth"><summary><i>3</i>自己的營收成長曲線<small>拖曳圓點</small></summary>
+      <svg id="growthSvg" viewBox="0 0 340 150"></svg>
+      <div class="chips"><button data-preset="flat">持平</button><button data-preset="grow">接大單成長</button><button data-preset="dip">先掉再回</button><button data-preset="down">景氣下滑</button></div>
+    </details>
+
+    <details open class="box" id="boxEvents"><summary><i>4</i>未來現金流事件<small>萬元</small></summary>
+      <table class="ev"><thead><tr><th>項目</th><th>金額</th><th>時間</th><th></th></tr></thead><tbody id="eventRows"></tbody></table>
+      <div class="chips"><button id="addRec">＋ 每月固定</button><button id="addOnce">＋ 一次性</button><button id="addIn">＋ 一次性收入</button></div>
+    </details>
+
+    <details open class="box" id="boxRisk"><summary><i>5</i>老闆的風險偏好</summary>
+      <div class="qs">
+        <div class="qq"><p>帳上閒錢，最多能接受一年虧多少？</p><div class="seg" data-q="0"><button data-v="0">不能虧</button><button data-v="1">3% 內</button><button data-v="2">10% 內</button></div></div>
+        <div class="qq"><p>閒錢多久內可能要用？</p><div class="seg" data-q="1"><button data-v="0">隨時</button><button data-v="1">半年後</button><button data-v="2">一年以上</button></div></div>
+        <div class="qq"><p>過去有沒有買過基金／債券？</p><div class="seg" data-q="2"><button data-v="0">沒有</button><button data-v="1">買過</button><button data-v="2">常買</button></div></div>
+      </div>
+      <div class="riskOut" id="riskOut"></div>
+    </details>
+
+    <details class="box" id="boxParams"><summary><i>⚙</i>模型假設（全部可改）</summary>
+      <table class="params" id="paramRows"></table>
+    </details>
+  </aside>
+
+  <!-- ================= OUTPUT ================= -->
+  <section class="out" id="out">
+    <div class="hero" id="hero">
+      <div class="hero-text"><span class="eyebrow">AI 現金配置處方 · DEMO-大里精密</span><h2 id="headline">計算中…</h2><p id="subline"></p></div>
+      <div class="kpis" id="kpis"></div>
+    </div>
+
+    <article class="card" id="secNow"><header><span class="num">①</span><h3>你的錢現在在哪</h3><span class="hint" id="nowHint"></span></header>
+      <div id="allocBars"></div><p class="diag" id="diag"></p>
+    </article>
+
+    <article class="card" id="secTiers"><header><span class="num">②</span><h3>三個水位怎麼配</h3><span class="hint">先保營運、再留預備、剩下才去賺利息</span></header>
+      <div class="tiers" id="tiers"></div>
+      <h4>建議搬動</h4><div class="moves" id="moves"></div>
+    </article>
+
+    <article class="card" id="secGap"><header><span class="num">③</span><h3>缺口怎麼補</h3><span class="hint" id="gapHint"></span></header>
+      <div id="remedies"></div>
+    </article>
+
+    <article class="card" id="secWeeks"><header><span class="num">④</span><h3>每週現金流怎麼排</h3><span class="hint">未來 13 週 · 顏色＝照現在放法那週錢不夠的機率，箭頭後＝照處方搬完後</span></header>
+      <div class="strip" id="strip"></div>
+      <div class="todo"><h4>下個月先做這 3 件事</h4><ol id="todo"></ol></div>
+    </article>
+
+    <article class="card" id="secEvidence"><header><span class="num">⑤</span><h3>證據：為什麼這樣建議</h3><span class="hint">1,000 條情境 · 固定種子可重現</span></header>
+      <div class="evgrid">
+        <div><svg id="fan" viewBox="0 0 640 260"></svg><div class="legend"><span class="lg band"></span>P10–P90 範圍 <span class="lg p10l"></span>P10 壞情況 <span class="lg mid"></span>P50 中位數 <span class="lg xl"></span>Excel 平均法 <span class="lg zero"></span>0 元線</div></div>
+        <div class="signals" id="signals"></div>
+      </div>
+      <div class="excel" id="excelCmp"></div>
+    </article>
+
+    <article class="card ai" id="secAI"><header><span class="num">AI</span><h3>白話解釋</h3><button class="btn" id="aiBtn">請 AI 用白話說明</button></header>
+      <div id="aiOut" class="aiout">按下按鈕，AI 只會用上面算出來的數字說明，不會自己編數字。</div>
+    </article>
+
+    <article class="card rm" id="secRM" hidden><header><span class="num">RM</span><h3>RM 顧問工作台</h3><span class="hint">商品架＋適合度檢查＋授信前置包</span></header>
+      <h4>示範銀行商品架（可編輯，⭐ 主推優先）</h4>
+      <table class="shelf"><thead><tr><th>⭐</th><th>商品</th><th>類別</th><th>風險 RR</th><th>年利率/收益</th><th>適合度</th><th></th></tr></thead><tbody id="shelfRows"></tbody></table>
+      <div class="chips"><button id="addProd">＋ 新增商品</button></div>
+      <div class="rmBtns"><button class="btn primary" id="packBtn">一鍵產生授信前置包</button><button class="btn" id="memoBtn">產生會談摘要</button><button class="btn" id="copyBtn">複製</button></div>
+      <pre id="packOut" class="pack"></pre>
+    </article>
+
+    <article class="card verify" id="secVerify"><header><span class="num">✓</span><h3>自己驗算</h3><span class="hint">評審可以在這裡重現每個數字</span></header>
+      <div class="vrow">
+        <label>隨機種子 <input type="number" id="seed"></label>
+        <label class="switch sm"><input type="checkbox" id="zeroVol"><span></span> 零波動（只看確定情境）</label>
+        <button class="btn" id="testBtn">執行 selfTest()</button>
+        <button class="btn" id="csvBtn">下載 52 週 CSV</button>
+      </div>
+      <pre id="testOut" class="pack small"></pre>
+      <div id="rawData" class="raw"></div>
+      <p class="src">Node 驗算：<code>node -e "const E=require('./engine.js');console.log(E.selfTest(require('./defaults.js')).text)"</code>（買方年增率需由 twse-revenue.js 帶入，見 README）</p>
+    </article>
+    <footer class="foot">模擬試算，非投資或授信建議；企業與交易資料皆為虛構；上市公司營收為真實公開資料。示範銀行，非任何真實銀行系統。</footer>
+  </section>
+</main>
+<div id="caption" class="caption" hidden></div>
+<script src="../shared/llm.js"></script>
+<script src="twse-revenue.js"></script>
+<script src="defaults.js"></script>
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

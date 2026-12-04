@@ -59,7 +59,7 @@ TEAM_TOKEN = os.environ.get("PROXY_TOKEN", "")
 # Comma-separated list; "*" allows any origin. Default: local dev only; add the deployed site in proxy/.env.
 ALLOW_ORIGINS = [o.strip() for o in os.environ.get(
     "ALLOW_ORIGINS",
-    "http://127.0.0.1:8771,http://localhost:8771,null",
+    "http://127.0.0.1:8771,http://localhost:8771,http://127.0.0.1:8772,http://localhost:8772,https://ntu-huanan-hackathon-2026.peter-genius1.workers.dev,null",
 ).split(",") if o.strip()]
 # Models the client may request; anything else uses MODEL_ID.
 ALLOWED_MODELS = {m.strip() for m in os.environ.get("ALLOWED_MODELS", "").split(",") if m.strip()} | {MODEL_ID}
