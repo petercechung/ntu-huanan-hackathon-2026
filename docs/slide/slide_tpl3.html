@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>週轉雷達 2.0 · 不揪</title>
+<style>
+@page { size: 1600px 900px; margin: 0; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1600px; height: 900px; }
+:root { --navy: #1F3A68; --red: #B3362C; --green: #2F6B4F; --mute: #646A75; --line: #DAD8CF; }
+body { background: #F7F6F2; color: #15181F; font-family: -apple-system, "PingFang TC", "Noto Sans TC", sans-serif; font-feature-settings: "tnum"; padding: 40px 52px 26px; display: grid; grid-template-rows: auto 1fr auto; gap: 20px; }
+header { display: grid; grid-template-columns: 1fr auto; align-items: end; border-bottom: 2px solid #15181F; padding-bottom: 16px; }
+.kicker { font-size: 13px; letter-spacing: .14em; color: var(--mute); font-weight: 600; }
+h1 { font-size: 40px; font-weight: 800; line-height: 1.2; margin-top: 4px; }
+h1 span { color: var(--navy); }
+.lede { font-size: 19px; color: #2C313B; margin-top: 6px; }
+.lede b { color: var(--red); }
+.meta { text-align: right; font-size: 14px; color: var(--mute); line-height: 1.6; }
+.meta b { color: #15181F; font-size: 22px; }
+
+main { display: grid; grid-template-columns: 0.95fr 1fr 1.3fr 0.88fr; gap: 0; }
+section { padding: 0 22px; border-left: 1px solid var(--line); display: flex; flex-direction: column; }
+section:first-child { padding-left: 0; border-left: none; }
+section:last-child { padding-right: 0; }
+.step { display: flex; align-items: center; gap: 10px; }
+.step i { font-style: normal; width: 30px; height: 30px; border-radius: 50%; background: var(--navy); color: #fff; font-weight: 800; font-size: 15px; display: grid; place-items: center; flex: none; }
+.step span { font-size: 13px; letter-spacing: .12em; color: var(--mute); font-weight: 700; }
+h2 { font-size: 24px; font-weight: 800; margin: 8px 0 12px; line-height: 1.3; }
+.say { font-size: 16.5px; line-height: 1.6; color: #2C313B; margin-bottom: 10px; }
+.say b { color: #15181F; }
+
+/* 1 who: supply chain */
+.chain { display: flex; flex-direction: column; align-items: stretch; }
+.node { border-radius: 4px; padding: 13px 14px; }
+.node h4 { font-size: 12px; letter-spacing: .08em; font-weight: 700; color: var(--mute); margin-bottom: 3px; }
+.node p { font-size: 15.5px; line-height: 1.45; }
+.node.buyers { background: #fff; border: 1px solid var(--line); }
+.node.buyers .row { display: flex; justify-content: space-between; font-size: 14px; padding: 2px 0; }
+.node.buyers .row b.r { color: var(--red); } .node.buyers .row b.g { color: var(--green); }
+.node.me { background: var(--navy); color: #fff; }
+.node.me h4 { color: #C9D3E6; } .node.me p b { font-size: 17px; }
+.node.bank { background: #fff; border: 2px solid var(--navy); }
+.link { font-size: 13.5px; color: var(--mute); padding: 9px 0 9px 18px; position: relative; line-height: 1.35; }
+.link::before { content: "↓"; position: absolute; left: 2px; top: 4px; font-size: 14px; color: #15181F; font-weight: 800; }
+
+/* charts */
+.chart { width: 100%; height: auto; }
+.chart .gl { stroke: #E4E2DA; } .chart .zero { stroke: #15181F; stroke-width: 1.2; }
+.chart .ax { font-size: 10px; fill: var(--mute); }
+.chart .band { fill: rgba(31,58,104,.10); }
+.chart .ex { fill: none; stroke: #8E939C; stroke-width: 2; stroke-dasharray: 5 4; }
+.chart .p50 { fill: none; stroke: var(--navy); stroke-width: 2; }
+.chart .p10 { fill: none; stroke: var(--red); stroke-width: 2.4; }
+.chart .mk { stroke-width: 1; stroke-dasharray: 2 3; } .chart .mk.r { stroke: var(--red); } .chart .mk.g { stroke: #8E939C; }
+.chart .ann { font-size: 11px; font-weight: 700; } .chart .ann.r { fill: var(--red); } .chart .ann.g { fill: #6E737C; }
+.legend { display: flex; gap: 12px; font-size: 11.5px; color: var(--mute); margin: 2px 0 10px; flex-wrap: wrap; }
+.legend i { display: inline-block; width: 16px; border-top: 2.4px solid; vertical-align: middle; margin-right: 4px; }
+.pains { list-style: none; border-top: 1px solid var(--line); }
+.pains li { font-size: 15px; line-height: 1.5; padding: 11px 0; border-bottom: 1px solid var(--line); color: #2C313B; }
+.pains li b { color: var(--red); }
+
+/* 3 how */
+.how { display: flex; flex-direction: column; gap: 9px; }
+.h { background: #fff; border: 1px solid var(--line); border-radius: 4px; padding: 10px 12px 7px; display: grid; grid-template-columns: 1fr 180px; gap: 10px; align-items: center; }
+.h h3 { font-size: 15px; font-weight: 800; line-height: 1.35; }
+.h h3 em { font-style: normal; color: var(--navy); margin-right: 4px; }
+.h p { font-size: 13px; color: var(--mute); line-height: 1.45; margin-top: 3px; }
+.stepv { width: 100%; height: auto; display: block; }
+.stepv .lab2 { font-size: 10.5px; font-weight: 700; fill: #15181F; } .stepv .pt2 { font-size: 10px; font-weight: 700; fill: #2C313B; }
+.ai { margin-top: 12px; background: var(--navy); color: #fff; border-radius: 4px; padding: 9px 12px; font-size: 13px; line-height: 1.5; }
+.ai span { color: #C9D3E6; }
+
+/* 4 result */
+.big { border-top: 1px solid var(--line); }
+.big div { padding: 12px 0; border-bottom: 1px solid var(--line); }
+.big b { display: block; font-size: 30px; font-weight: 800; line-height: 1.1; }
+.big b.r { color: var(--red); } .big b.g { color: var(--green); }
+.big small { font-size: 13px; color: var(--mute); }
+.val { margin-top: 12px; }
+.val h4 { font-size: 13px; font-weight: 800; margin: 8px 0 3px; }
+.val p { font-size: 14px; line-height: 1.5; color: #2C313B; }
+footer { display: flex; justify-content: space-between; font-size: 13px; color: var(--mute); border-top: 1px solid var(--line); padding-top: 10px; }
+footer b { color: #15181F; font-weight: 600; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <div class="kicker">AI BANKING AGENTS · 為華南銀行設計的概念提案</div>
+    <h1>週轉雷達 2.0　<span>幫中小企業供應商，提前看見「缺錢的那一週」</span></h1>
+    <p class="lede">用大客戶公開的月營收，預測供應商什麼時候會<b>付不出薪水和貨款</b>，並告訴老闆錢怎麼放、缺口怎麼補；銀行 RM 也能提早幫忙。</p>
+  </div>
+  <div class="meta"><b>不揪</b><br>2026 臺大 × 華南 金融科技黑客松</div>
+</header>
+
+<main>
+  <section>
+    <div class="step"><i>1</i><span>目標客群</span></div>
+    <h2>誰會用？</h2>
+    <p class="say"><b>10–50 人的製造業供應商</b>：老闆或會計自己管錢，主要客戶是上市公司。銀行端由<b>華南的中小企業 RM</b> 一起看。</p>
+    <div class="chain">
+      <div class="node buyers"><h4>大客戶（上市公司）10 月營收年增率</h4>
+        <div class="row"><span>正崴</span><b class="r">−24.9%</b></div>
+        <div class="row"><span>東陽</span><b class="r">−9.3%</b></div>
+        <div class="row"><span>上銀</span><b class="g">+35.7%</b></div>
+      </div>
+      <div class="link">下訂單、60–120 天後才付款</div>
+      <div class="node me"><h4>使用者：供應商老闆</h4><p><b>DEMO-大里精密</b><br>CNC 零件、35 人、每月薪資與房租固定要付</p></div>
+      <div class="link">存款、額度、週轉金都在這裡</div>
+      <div class="node bank"><h4>銀行端：華南 RM</h4><p>負責這家企業的存款、外匯與授信</p></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="step"><i>2</i><span>痛點</span></div>
+    <h2>他們遇到什麼問題？</h2>
+    <p class="say">帳上明明賺錢，但<b>大客戶一衰退就晚付、砍單</b>，發薪日就可能付不出來。Excel 只算平均，看不到這件事。</p>
+    %%CHART%%
+    <div class="legend"><span><i style="border-color:#8E939C;border-top-style:dashed"></i>Excel 平均</span><span><i style="border-color:#1F3A68"></i>一般情況</span><span><i style="border-color:#B3362C"></i>最壞一成</span></div>
+    <ul class="pains">
+      <li>Excel 要到 <b>3/15</b> 才看到缺錢；實際 <b>12/28</b> 就可能缺</li>
+      <li>來不及找銀行，只能找家人或<b>民間借貸</b>（年息約 24%）</li>
+    </ul>
+  </section>
+
+  <section>
+    <div class="step"><i>3</i><span>解法</span></div>
+    <h2>週轉雷達怎麼做？</h2>
+    <div class="how">
+      <div class="h"><div><h3><em>①</em>讀大客戶的營收</h3><p>每月自動抓證交所公開資料。客戶營收衰退 → 預估會晚付幾天、少下幾成訂單</p></div>%%S1%%</div>
+      <div class="h"><div><h3><em>②</em>模擬 1,000 種未來</h3><p>把晚付、砍單、匯率、倒帳的可能都算進去，逐週算出未來一年的現金</p></div>%%S2%%</div>
+      <div class="h"><div><h3><em>③</em>找出最壞情況的缺口</h3><p>看十次裡最差的那一次：哪週開始缺、缺多少、缺幾週</p></div>%%S3%%</div>
+      <div class="h"><div><h3><em>④</em>開處方</h3><p>先把錢重新分到活存、貨幣基金；不夠的部分，比較各種借錢方案的成本</p></div>%%S4%%</div>
+    </div>
+    <div class="ai">AI（Amazon Bedrock）負責用白話解釋、幫 RM 整理授信資料　<span>所有數字都由可重算的模型產生，AI 不編數字</span></div>
+  </section>
+
+  <section>
+    <div class="step"><i>4</i><span>效果</span></div>
+    <h2>得到什麼？</h2>
+    <div class="big">
+      <div><b>早 11 週</b><small>比 Excel 更早發現缺口（12/28 vs 3/15）</small></div>
+      <div><b class="r">649 萬</b><small>最壞情況要準備的錢</small></div>
+      <div><b class="g">89% → 3%</b><small>照處方做，缺錢機率下降；成本約 3 萬（民間借貸要 56 萬）</small></div>
+    </div>
+    <div class="val">
+      <h4>對老闆</h4><p>知道哪一週會缺、缺多少，以及最便宜的補法。</p>
+      <h4>對華南銀行</h4><p>大客戶一公布營收就重算風險，RM 在客戶缺錢前主動提供週轉金、應收帳款承購；超過客戶風險等級的商品不會被推薦。</p>
+      <h4>可驗證</h4><p>營收是證交所真實資料；固定亂數種子可重跑、可下載 CSV。</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <span>Demo：<b>ntu-huanan-hackathon-2026.peter-genius1.workers.dev/radar/</b>　·　GitHub：<b>github.com/petercechung/ntu-huanan-hackathon-2026</b></span>
+  <span>模擬試算，非投資或授信建議；企業與交易資料皆為虛構</span>
+</footer>
+</body>
+</html>

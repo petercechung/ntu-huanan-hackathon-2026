@@ -40,21 +40,21 @@ return `<svg viewBox="0 0 ${W} ${H}" class="mini">
 // --- step visuals
 function buyersBars(){const W=190,H=96,mid=100;const b=d.buyers;const s=v=>v*1.25;let o='';
 b.forEach((r,i)=>{const yy=14+i*26,v=r[1];o+=`<text x="0" y="${yy+12}" class="lab2">${r[0]}</text><rect x="${v<0?mid+s(v):mid}" y="${yy}" width="${Math.abs(s(v))}" height="16" fill="${v<0?RED:'#2F6B4F'}"/><text x="${v<0?mid+4:mid+s(v)+3}" y="${yy+12}" class="pt2" text-anchor="start" fill="${v<0?'#B3362C':'#2F6B4F'}">${v>0?'+':''}${v.toFixed(1)}%</text>`});
-return `<svg viewBox="0 0 ${W} ${H}" class="step">${o}<line x1="${mid}" x2="${mid}" y1="8" y2="${H-4}" stroke="#15181F"/></svg>`;}
+return `<svg viewBox="0 0 ${W} ${H}" class="stepv">${o}<line x1="${mid}" x2="${mid}" y1="8" y2="${H-4}" stroke="#15181F"/></svg>`;}
 function spaghetti(){const W=190,H=96,NW=52,lo=-1500,hi=2200;const x=i=>4+i*(W-8)/(NW-1),y=v=>4+(hi-v)*(H-8)/(hi-lo);
 let o=d.paths.map(p=>`<path d="${p.map((v,i)=>(i?'L':'M')+f1(x(i))+','+f1(y(v))).join('')}" fill="none" stroke="${NAVY}" stroke-opacity=".22" stroke-width="1"/>`).join('');
 o+=`<path d="${d.p10.map((v,i)=>(i?'L':'M')+f1(x(i))+','+f1(y(v))).join('')}" fill="none" stroke="${RED}" stroke-width="2"/>`;
-return `<svg viewBox="0 0 ${W} ${H}" class="step"><line x1="4" x2="${W-4}" y1="${y(0)}" y2="${y(0)}" stroke="#15181F"/>${o}</svg>`;}
+return `<svg viewBox="0 0 ${W} ${H}" class="stepv"><line x1="4" x2="${W-4}" y1="${y(0)}" y2="${y(0)}" stroke="#15181F"/>${o}</svg>`;}
 function gapArea(){const W=190,H=96,NW=30,lo=-800,hi=700;const x=i=>4+i*(W-8)/(NW-1),y=v=>6+(hi-v)*(H-18)/(hi-lo);const a=d.p10.slice(0,NW);
 let neg='M'+f1(x(0))+','+f1(y(0));a.forEach((v,i)=>neg+='L'+f1(x(i))+','+f1(y(Math.min(0,v))));neg+='L'+f1(x(NW-1))+','+f1(y(0))+'Z';
 const wi=a.indexOf(Math.min(...a));
-return `<svg viewBox="0 0 ${W} ${H}" class="step"><path d="${neg}" fill="${RED}" fill-opacity=".18"/><line x1="4" x2="${W-4}" y1="${y(0)}" y2="${y(0)}" stroke="#15181F"/>
+return `<svg viewBox="0 0 ${W} ${H}" class="stepv"><path d="${neg}" fill="${RED}" fill-opacity=".18"/><line x1="4" x2="${W-4}" y1="${y(0)}" y2="${y(0)}" stroke="#15181F"/>
 <path d="${a.map((v,i)=>(i?'L':'M')+f1(x(i))+','+f1(y(v))).join('')}" fill="none" stroke="${RED}" stroke-width="2"/>
 <text x="${x(wi)}" y="${y(a[wi])+12}" class="pt2" text-anchor="middle" fill="${RED}">最低 −649 萬</text><text x="${x(d.firstGap)}" y="${y(0)-5}" class="pt2">12/28 起</text></svg>`;}
 function remedyBars(){const W=190,H=96;const L=[['既有額度＋週轉金',30250],['短期週轉金',79707],['應收帳款承購',85340],['民間借貸（對照）',562455]];const mx=562455;let o='';
 L.forEach((r,i)=>{const yy=6+i*22,w=Math.max(3,r[1]/mx*58);o+=`<text x="0" y="${yy+11}" class="lab2">${r[0]}</text><rect x="92" y="${yy+1}" width="${w}" height="13" fill="${i===3?'#C9CED8':i===0?'#2F6B4F':NAVY}"/><text x="${95+w}" y="${yy+11}" class="pt2">${(r[1]/1e4).toFixed(1)} 萬</text>`});
-return `<svg viewBox="0 0 ${W} ${H}" class="step">${o}</svg>`;}
-let html=fs.readFileSync('slide_tpl2.html','utf8');
+return `<svg viewBox="0 0 ${W} ${H}" class="stepv">${o}</svg>`;}
+let html=fs.readFileSync(process.argv[2]||'slide_tpl2.html','utf8');
 const rep={CHART:mainChart(),DELAY:curve('delay'),ORDER:curve('order'),TIERS:tiers(),S1:buyersBars(),S2:spaghetti(),S3:gapArea(),S4:remedyBars()};
 for(const k in rep) html=html.replace('%%'+k+'%%',rep[k]);
 fs.writeFileSync('/Users/user0/Quant/NTU/ntu-huanan-hackathon-2026/docs/slide/slide.html',html);console.log('ok');
