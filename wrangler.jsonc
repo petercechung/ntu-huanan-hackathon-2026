@@ -1,0 +1,8 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "ntu-huanan-hackathon-2026",
+  "compatibility_date": "2026-12-01",
+  // Static site only: everything in ./site is served as-is (gallery + prototypes).
+  "assets": { "directory": "./site" },
+  "observability": { "enabled": true }
+}

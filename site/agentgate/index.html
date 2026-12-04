@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AgentGate 開放 API 守門員 · Prototype</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<nav class="proto-back" style="all:initial;display:flex;align-items:center;gap:10px;padding:8px 14px;background:#111827;color:#e5e7eb;font:14px/1.4 -apple-system,'PingFang TC','Noto Sans TC',sans-serif;position:relative;z-index:2147483000"><a href="../index.html" style="color:#fff;text-decoration:none;font-weight:600;padding:6px 12px;border-radius:999px;background:#374151;min-height:32px;display:inline-flex;align-items:center">← 回到 6 個 Prototype 比較頁</a><span style="opacity:.7;font-size:12px">Prototype · 全部為模擬資料</span></nav>
+
+<header class="topbar">
+  <div class="brand">
+    <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2 4 7v8c0 7.2 5 12.9 12 15 7-2.1 12-7.8 12-15V7L16 2z" fill="#3b4cca"/><path d="M10 16.5l4 4 8-9" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div>
+      <div class="brand-name">AgentGate <span>開放 API 守門員</span></div>
+      <div class="brand-sub">示範銀行 Demo Bank · 開放 API 營運主控台</div>
+    </div>
+  </div>
+  <div class="clock" title="模擬時鐘"><span class="dot"></span><span id="clock">--</span></div>
+  <div class="top-actions">
+    <button id="btnDemo" class="btn primary big">▶ Demo 模式</button>
+    <button id="btnReset" class="btn ghost">重置</button>
+  </div>
+</header>
+
+<section class="hero" id="hero">
+  <p class="hook">讓銀行<strong>安全地接納更多第三方 AI agent</strong>：每個 agent 有簽章身分、用途綁定的最小權限；
+    呼叫一旦偏離宣告用途，就暫停並請客戶本人確認，只撤銷有問題的那一個。</p>
+  <ul class="pills">
+    <li>LLM 不做放行決策</li>
+    <li>決策延遲實測 <b id="heroLat">&lt; 1 ms</b></li>
+    <li>可接在既有 API Gateway 後（POST /decide）</li>
+    <li>簽章：<b id="heroAlg">偵測中…</b></li>
+  </ul>
+</section>
+
+<div class="layout">
+  <main>
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="onboard"><span class="num">1</span>TSP 上架審查</button>
+      <button class="tab-btn" data-tab="live"><span class="num">2</span>即時呼叫監控</button>
+      <button class="tab-btn" data-tab="audit"><span class="num">3</span>稽核與事件報告</button>
+    </nav>
+
+    <!-- ===== Tab 1 ===== -->
+    <section class="tab" id="tab-onboard">
+      <div class="onboard-grid">
+        <div class="card queue" id="queueCard">
+          <div class="card-h"><h3>上架佇列</h3><span class="muted sm">身分來源：銀行公會 TSP 名冊（模擬）＋ agent 簽章聲明</span></div>
+          <div id="queue"></div>
+          <div class="tiers" id="tiers"></div>
+        </div>
+        <div class="onboard-detail">
+          <div class="card" id="agentCard"></div>
+          <div class="card" id="scopeCard"></div>
+          <div class="card llm" id="llmOnboard"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Tab 2 ===== -->
+    <section class="tab hidden" id="tab-live">
+      <div class="live-controls card">
+        <div class="ctrl-btns">
+          <button class="btn" id="btnWarm">▶ 播放正常流量</button>
+          <button class="btn danger-o" id="btnInject">注入惡意交易備註</button>
+          <button class="btn" id="btnReplay">模擬 token 被盜重放</button>
+        </div>
+        <div class="stats" id="stats"></div>
+      </div>
+      <div class="gauges" id="gauges"></div>
+      <div class="card" id="logCard">
+        <div class="card-h"><h3>即時呼叫紀錄</h3><span class="muted sm">點任一列看判斷細節 · 由新到舊</span></div>
+        <div class="log-wrap"><table class="log" id="log"><thead><tr>
+          <th>#</th><th>時間</th><th>Agent</th><th>呼叫</th><th class="r">金額</th><th class="hide-sm">簽章</th><th>決策</th><th class="hide-sm">原因</th><th class="r hide-sm" title="同一請求重跑 50 次的平均">決策 ms</th>
+        </tr></thead><tbody></tbody></table>
+        <div class="empty" id="logEmpty">尚無呼叫。按「▶ 播放正常流量」，或直接按右上角「▶ Demo 模式」。</div></div>
+      </div>
+      <div class="card" id="inspect"></div>
+      <div class="two-col">
+        <div class="card llm" id="traceCard"></div>
+        <div class="card" id="counterCard"></div>
+      </div>
+      <details class="card playground" id="playground">
+        <summary><h3>Decision API 試算台 <span class="muted sm">POST /decide（不寫入狀態，what-if）</span></h3></summary>
+        <div id="pgBody"></div>
+      </details>
+    </section>
+
+    <!-- ===== Tab 3 ===== -->
+    <section class="tab hidden" id="tab-audit">
+      <div class="card" id="auditCard"></div>
+      <div class="card llm" id="incidentCard"></div>
+      <div class="card" id="controlCard"></div>
+    </section>
+  </main>
+
+  <aside class="phone-col">
+    <div class="phone" id="phoneWrap">
+      <div class="phone-notch"></div>
+      <div class="phone-screen" id="phone"></div>
+    </div>
+    <p class="phone-cap">客戶手機 · 王小明（虛構）</p>
+  </aside>
+</div>
+
+<footer class="foot">Prototype · 全部為模擬資料 · 非真實銀行系統</footer>
+
+<div class="demobar hidden" id="demoBar" role="dialog" aria-label="Demo 模式">
+  <div class="demo-prog"><div id="demoProg"></div></div>
+  <div class="demo-main">
+    <div class="demo-step" id="demoStep">1 / 14</div>
+    <div class="demo-text"><div class="demo-title" id="demoTitle"></div><div class="demo-cap" id="demoCap"></div></div>
+  </div>
+  <div class="demo-btns">
+    <button class="btn ghost sm" id="demoPrev">◀ 上一步</button>
+    <button class="btn ghost sm" id="demoAuto">❚❚ 暫停自動</button>
+    <button class="btn primary sm" id="demoNext">下一步 ▶</button>
+    <button class="btn ghost sm" id="demoExit" title="結束 Demo">✕</button>
+  </div>
+</div>
+
+<script src="data.js"></script>
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+{
+  "name": "ntu-huanan-hackathon-2026",
+  "private": true,
+  "scripts": {
+    "dev": "npx wrangler dev",
+    "serve": "python3 -m http.server 8771 --bind 127.0.0.1 --directory site",
+    "proxy": "python3 proxy/server.py",
+    "check": "node scripts/check.mjs && python3 -I proxy/test_proxy.py",
+    "deploy": "npx wrangler deploy",
+    "smoke": "node scripts/smoke.mjs"
+  }
+}

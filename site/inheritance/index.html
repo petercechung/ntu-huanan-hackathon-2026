@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>繼承小幫手 · 示範銀行 Demo Bank（Prototype）</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%232f5d62'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<nav class="proto-back" style="all:initial;display:flex;align-items:center;gap:10px;padding:8px 14px;background:#111827;color:#e5e7eb;font:14px/1.4 -apple-system,'PingFang TC','Noto Sans TC',sans-serif;position:relative;z-index:2147483000"><a href="../index.html" style="color:#fff;text-decoration:none;font-weight:600;padding:6px 12px;border-radius:999px;background:#374151;min-height:32px;display:inline-flex;align-items:center">← 回到 6 個 Prototype 比較頁</a><span style="opacity:.7;font-size:12px">Prototype · 全部為模擬資料</span></nav>
+
+<header class="topbar">
+  <div class="brand">
+    <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#2f5d62"/><path d="M16 7c-4 4-6 7.5-6 10.5a6 6 0 0 0 12 0C22 14.5 20 11 16 7z" fill="#f3efe6"/><path d="M16 12v13" stroke="#2f5d62" stroke-width="1.6"/></svg>
+    <div>
+      <div class="brand-bank">示範銀行 Demo Bank</div>
+      <div class="brand-app">繼承小幫手 <span>Inheritance Concierge</span></div>
+    </div>
+  </div>
+  <nav class="tabs" role="tablist">
+    <button class="tab active" data-view="family" role="tab">① 家屬行前準備</button>
+    <button class="tab" data-view="teller" role="tab">② 臨櫃行員工作台</button>
+    <button class="tab" data-view="lab" role="tab">③ 引擎驗證室</button>
+  </nav>
+  <div class="top-actions">
+    <button class="btn ghost small" id="btnHuman">找真人協助</button>
+    <button class="btn primary" id="btnDemo">▶ Demo 模式</button>
+  </div>
+</header>
+
+<div class="disclosure">結果由<strong>確定性規則引擎</strong>依民法計算並逐條引用；這是<strong>行前預檢</strong>，最終由銀行人員審核。家屬端不上傳證件、不使用 AI 生成內容。</div>
+
+<main>
+<!-- ======================= 家屬端 ======================= -->
+<section class="view active" id="view-family">
+  <div class="hero">
+    <div>
+      <h1>陪您把文件一次準備好</h1>
+      <p>不需要上傳任何證件。回答幾個關於家人的問題，就能知道誰是繼承人、各自的法定應繼分，以及<strong>您家需要準備哪些文件</strong>。</p>
+    </div>
+    <div class="hero-pills"><span class="pill ok">零個資：只用稱謂</span><span class="pill ok">本頁無 AI 生成</span><span class="pill">每一步附法條</span></div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card" id="qCard">
+      <div class="card-h"><h2>家人狀況</h2><button class="link" id="btnResetQ">重設為範例</button></div>
+      <div class="q-sec">
+        <label class="q-label">過世的家人（被繼承人）過世日期</label>
+        <input type="date" id="qDeath" class="inp">
+      </div>
+      <div class="q-sec">
+        <label class="q-label">是否留有遺囑？</label>
+        <div class="seg" id="qWill"><button data-v="no">沒有</button><button data-v="unknown">不確定</button><button data-v="yes">有</button></div>
+      </div>
+      <div class="q-sec">
+        <label class="q-label">配偶</label>
+        <div class="seg" id="qSpouse"><button data-v="alive">在世</button><button data-v="renounced">在世，已拋棄繼承</button><button data-v="none">無／已過世</button></div>
+      </div>
+      <div class="q-sec">
+        <div class="q-row-h"><label class="q-label">子女</label><button class="btn ghost small" id="btnAddChild">＋ 新增子女</button></div>
+        <div id="qChildren"></div>
+      </div>
+      <details class="q-sec" id="qOthers">
+        <summary class="q-label">沒有子女時才會用到：父母、兄弟姊妹、祖父母</summary>
+        <div class="q-inline">
+          <label>在世父母 <select id="qParents" class="inp sm"><option>0</option><option>1</option><option>2</option></select></label>
+          <label>兄弟姊妹 <select id="qSiblings" class="inp sm"><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
+          <label>在世祖父母 <select id="qGP" class="inp sm"><option>0</option><option>1</option><option>2</option></select></label>
+        </div>
+      </details>
+    </div>
+
+    <div class="stack">
+      <div class="card tree-card" id="treeCardFamily">
+        <div class="card-h"><h2>繼承系統表（草稿）</h2><div class="legend"><span class="lg heir">繼承人</span><span class="lg ren">拋棄</span><span class="lg dead">已過世</span><span class="lg rep">代位</span><span class="lg retr">再轉</span></div></div>
+        <div class="tree-wrap"><svg id="treeFamily" class="tree" role="img" aria-label="家族繼承樹"></svg></div>
+        <div class="guard-box hidden" id="guardFamily"></div>
+        <div class="whatif" id="whatif">
+          <div class="whatif-h"><strong>時間軸試算</strong><span>如果 <select id="wiChild" class="inp sm"></select> 過世的時間不同，結果會怎麼變？</span></div>
+          <input type="range" id="wiSlider" min="-12" max="6" step="1" value="-9">
+          <div class="whatif-scale"><span>早 12 個月</span><span>同一天</span><span>晚 6 個月</span></div>
+          <div class="whatif-out" id="wiOut"></div>
+        </div>
+      </div>
+      <div class="card" id="sharesCard">
+        <div class="card-h"><h2>法定應繼分（參考）</h2><span class="muted small">分數以有理數精確計算</span></div>
+        <div id="shareBar" class="share-bar"></div>
+        <div id="shareList"></div>
+        <div class="explain" id="explainFamily"></div>
+        <div class="flags" id="flagsFamily"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid-2 lower">
+    <div class="card" id="checklistCard">
+      <div class="card-h"><h2>您家專屬的文件清單</h2><span class="muted small" id="checkCount"></span></div>
+      <ul class="checklist" id="checklistFamily"></ul>
+      <button class="btn ghost small" id="btnPrintTree">檢視繼承系統表草稿</button>
+    </div>
+    <div class="card" id="journeyCard">
+      <div class="card-h"><h2>辦理流程：一次臨櫃、零次退件</h2></div>
+      <ol class="journey">
+        <li><div class="j-num">1</div><div><strong>申請「存款餘額證明」（截至過世日）</strong><p>申報遺產稅需要。線上申請須先以行動自然人憑證／TW FidO 驗證身分。</p><button class="btn ghost small" id="btnBalance">線上申請（模擬）</button></div></li>
+        <li><div class="j-num">2</div><div><strong>向國稅局申報，取得完稅／免稅證明</strong><p>依遺產及贈與稅法 §42，取得前銀行不得辦理移轉；這一步銀行無法代辦。其他金融機構的資產可用財政部「金融遺產一站式查詢」。稅額試算請使用國稅局官方試算，本服務不提供稅務建議。</p></div></li>
+        <li><div class="j-num">3</div><div><strong>帶齊文件，一次臨櫃辦理</strong><p>行員會拿到您預先檢核過的案件，不必重頭核對。</p><div class="slots" id="slots"></div><div class="booked hidden" id="booked"></div></div></li>
+      </ol>
+      <p class="calm-note">提醒：本行不會以電話或簡訊要求您轉帳來「解凍」或「結清」帳戶。如有疑問，請直接撥打存摺上的客服電話或 165 反詐騙專線。</p>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= 行員端 ======================= -->
+<section class="view" id="view-teller">
+  <div class="case-bar">
+    <div><span class="muted">案件</span> <strong id="caseId"></strong></div>
+    <div><span class="muted">被繼承人</span> <strong>王大明</strong></div>
+    <div><span class="muted">預約</span> <strong>12/04（五）10:30</strong></div>
+    <div><span class="muted">行前問卷</span> <strong>已填寫</strong></div>
+    <div class="status-badge" id="caseStatus">尚未檢核</div>
+  </div>
+  <div class="grid-teller">
+    <div class="stack">
+      <div class="card" id="tDocs">
+        <div class="card-h"><h2><span class="step">1</span>臨櫃掃描正本</h2><span class="muted small">真偽由臨櫃既有流程把關</span></div>
+        <div class="docs" id="docThumbs"></div>
+        <button class="btn primary" id="btnExtract">執行文件抽取</button>
+      </div>
+      <div class="card llm hidden" id="tLLM1">
+        <div class="card-h"><h2><span class="step">2</span>文件抽取 <span class="llm-tag">LLM（模擬回應）</span></h2><span class="muted small">Bedrock Claude 多模態 · 1 次批次呼叫 · 1.05 s 限流</span></div>
+        <details><summary>實際會送出的 prompt 與 tool schema</summary><pre id="llm1Prompt"></pre></details>
+        <div class="muted small" style="margin-top:8px">模擬回應（tool_use 輸出；畫面上的身分證字號已遮罩）：</div>
+        <pre class="json" id="llm1Resp"></pre>
+      </div>
+    </div>
+    <div class="stack">
+      <div class="card hidden" id="tTable">
+        <div class="card-h"><h2><span class="step">3</span>行員確認抽取結果</h2><span class="muted small">民國日期由程式換算；可直接修改後重算</span></div>
+        <div class="table-wrap"><table class="ptable" id="pTable"></table></div>
+        <ul class="valid" id="validList"></ul>
+        <button class="btn primary" id="btnRunEngine">確認並執行繼承判定</button>
+      </div>
+      <div class="card hidden" id="tResult">
+        <div class="card-h"><h2><span class="step">4</span>規則引擎判定</h2><span class="xcheck" id="xcheck"></span></div>
+        <div class="tree-wrap"><svg id="treeTeller" class="tree"></svg></div>
+        <div class="guard-box hidden" id="guardTeller"></div>
+        <div id="tellerShares"></div>
+        <details class="trace"><summary>規則觸發軌跡（每一步附法條）</summary><ol id="traceList"></ol></details>
+        <div class="flags" id="flagsTeller"></div>
+      </div>
+    </div>
+  </div>
+  <div class="grid-2 lower hidden" id="tLower">
+    <div class="card" id="tChecklist">
+      <div class="card-h"><h2><span class="step">5</span>文件齊備檢核與決策</h2></div>
+      <ul class="checklist teller" id="checklistTeller"></ul>
+      <div class="decision">
+        <button class="btn primary" id="btnApprove" disabled>受理：進入撥付流程（人工）</button>
+        <select id="returnReason" class="inp sm"><option value="">退件原因…</option><option>缺法院准予備查函</option><option>缺特別代理人裁定</option><option>文件與申報不一致</option><option>疑似非本人／文件異常，轉防詐窗口</option></select>
+        <button class="btn ghost" id="btnReturn">退件並告知原因</button>
+      </div>
+      <p class="muted small">撥付屬 L4 行動，只能由行員執行；本系統不移動任何款項。後續服務（如安養信託說明）僅在家屬主動同意後提供，非投資建議，並需另行 KYC 與適合度評估。</p>
+    </div>
+    <div class="stack">
+      <div class="card llm" id="tLLM2">
+        <div class="card-h"><h2><span class="step">6</span>給家屬的白話說明 <span class="llm-tag">LLM（模擬回應）</span></h2></div>
+        <details><summary>實際會送出的 prompt（身分證字號已遮罩）</summary><pre id="llm2Prompt"></pre></details>
+        <div class="explain-out" id="llm2Resp"></div>
+        <div class="guardrail" id="llm2Guard"></div>
+      </div>
+      <div class="card" id="tAudit">
+        <div class="card-h"><h2>稽核軌跡</h2><span class="muted small">每次抽取、規則觸發、人工決定</span></div>
+        <ol class="audit" id="auditList"></ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= 引擎驗證室 ======================= -->
+<section class="view" id="view-lab">
+  <div class="hero slim">
+    <div><h1>引擎驗證室</h1><p>法律判定是程式碼，不是 LLM 猜的。以下測試在您的瀏覽器裡即時執行。</p></div>
+    <button class="btn primary" id="btnRunLab">▶ 執行全部測試</button>
+  </div>
+  <div class="tiles" id="labTiles"></div>
+  <div class="grid-2">
+    <div class="card"><div class="card-h"><h2>15 個手算情境（金標準）</h2></div><div class="table-wrap"><table class="ltable" id="scTable"></table></div></div>
+    <div class="stack">
+      <div class="card"><div class="card-h"><h2>隨機家族樹性質測試</h2><span class="muted small">種子 20261204，可重現</span></div>
+        <div class="q-inline"><label>數量 <select id="propN" class="inp sm"><option>500</option><option>2000</option><option>5000</option></select></label></div>
+        <ul class="props" id="propList"></ul>
+      </div>
+      <div class="card"><div class="card-h"><h2>工具測試</h2></div><ul class="props" id="utilList"></ul></div>
+    </div>
+  </div>
+  <div class="card"><div class="card-h"><h2>常見誤解 vs 引擎</h2><span class="muted small">這些是常見誤解，不是 LLM 實測結果；「LLM 直接回答 vs 引擎」的比較要明天以 Bedrock 實測後才放上</span></div><div class="myths" id="myths"></div></div>
+</section>
+</main>
+
+<footer>Prototype · 全部為模擬資料 · 非真實銀行系統　｜　繼承小幫手 · 團隊 不揪 · 2026 NTU FinTech Hackathon</footer>
+
+<!-- Demo 字幕列 -->
+<div class="demo-bar hidden" id="demoBar">
+  <div class="demo-prog"><div id="demoProg"></div></div>
+  <div class="demo-body">
+    <div class="demo-step" id="demoStep"></div>
+    <div class="demo-text" id="demoText"></div>
+  </div>
+  <div class="demo-ctrl">
+    <button class="btn ghost small" id="demoPrev">上一步</button>
+    <button class="btn ghost small" id="demoPause">暫停</button>
+    <button class="btn primary small" id="demoNext">下一步</button>
+    <button class="btn ghost small" id="demoExit">結束</button>
+  </div>
+</div>
+<div class="cold hidden" id="cold"><div><p class="cold-1">少一張紙，就得再跑一趟銀行。</p><p class="cold-2">繼承小幫手：在家先算清楚誰是繼承人、該帶哪些文件；<br>到了臨櫃，行員拿到的是已預先檢核的案件。</p></div></div>
+<div class="modal hidden" id="modal"><div class="modal-box"><button class="modal-x" id="modalX" aria-label="關閉">×</button><div id="modalBody"></div></div></div>
+<div class="toast hidden" id="toast"></div>
+
+<script src="engine.js"></script>
+<script src="data.js"></script>
+<script src="tests.js"></script>
+<script src="tree.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

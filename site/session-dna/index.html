@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>不是你本人 · Session 行為守門員（Prototype）</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav class="proto-back" style="all:initial;display:flex;align-items:center;gap:10px;padding:8px 14px;background:#111827;color:#e5e7eb;font:14px/1.4 -apple-system,'PingFang TC','Noto Sans TC',sans-serif;position:relative;z-index:2147483000"><a href="../index.html" style="color:#fff;text-decoration:none;font-weight:600;padding:6px 12px;border-radius:999px;background:#374151;min-height:32px;display:inline-flex;align-items:center">← 回到 6 個 Prototype 比較頁</a><span style="opacity:.7;font-size:12px">Prototype · 全部為模擬資料</span></nav>
+
+<header class="top">
+  <div class="brand">
+    <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3 L34 8 V19 C34 28 28 34 20 37 C12 34 6 28 6 19 V8 Z" fill="#111827"/><path d="M13 20 C13 15 16 12 20 12 C24 12 27 15 27 20" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M16.5 22 C16.5 18 18 16 20 16 C22 16 23.5 18 23.5 22 C23.5 25 22.5 27 21 29" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M11 31 L29 13" stroke="#f87171" stroke-width="2.6" stroke-linecap="round"/></svg>
+    <div><div class="name">不是你本人</div><div class="tag">2FA 證明手機，不證明人 · Session 行為守門員（引擎代號 Session DNA）</div></div>
+  </div>
+  <div class="top-right">
+    <span class="org">示範銀行 Demo Bank · 詐欺營運台（模擬）</span>
+    <button id="demoBtn" class="btn-demo">▶ Demo 模式</button>
+  </div>
+</header>
+<nav class="tabs" id="tabs">
+  <button data-tab="race" class="active">1 三線賽跑</button>
+  <button data-tab="case">2 分析師案件</button>
+  <button data-tab="eval">3 評估（合成資料）</button>
+  <button data-tab="campaign">4 跨案件 Campaign</button>
+  <button data-tab="about">5 原理與誠實揭露</button>
+</nav>
+
+<main>
+  <!-- 1 race -->
+  <section id="tab-race" class="tab active">
+    <div class="context">
+      <div class="ctx-hook"><span class="ticks">密碼 ✓　OTP ✓　本人綁定手機 ✓</span>但凌晨兩點在操作的，不是他。</div>
+      <div class="ctx-facts">2026/11 金管會公布：8 家銀行通報重大偶發事件、10 位客戶、約 NT$182 萬；共 22 家機構（含 3 家電子支付）有客戶受影響。公開報導的單一案例：清晨約 1 小時內 17 筆、約 NT$23 萬，流向新收款人、電子支付儲值與禮券；手法為假追劇 App 植入遠端控制程式。
+        <span class="src">依 11/26 前公開報導整理；簡報前逐一查證並附出處。這是全產業的問題，本作品不點名任何銀行。</span></div>
+    </div>
+    <div class="toolbar">
+      <div class="chips" id="scnChips"></div>
+      <div class="ctrl">
+        <label class="switch" title="Android 無障礙服務／遠端控制、確認頁停留時間；iOS 多半拿不到"><input type="checkbox" id="propToggle" checked> 使用提議訊號（Android）</label>
+        <button class="btn primary" id="playBtn">▶ 播放</button>
+        <button class="btn" id="stepBtn">下一事件</button>
+        <button class="btn" id="resetBtn">重置</button>
+        <select class="btn" id="speedSel" aria-label="速度"><option value="1">1x</option><option value="2">2x</option><option value="4">4x</option></select>
+      </div>
+    </div>
+    <div class="scn-desc" id="scnDesc"></div>
+    <div class="race-grid">
+      <div class="race-main card" id="raceMain">
+        <div class="race-head"><div class="clock" id="clock">--:--</div><div class="clock-note" id="clockNote">事件驅動時間跳轉：只在有事件時前進</div></div>
+        <div id="lanes"></div>
+        <div class="legend">
+          <span><i style="background:#1f2937"></i>已轉出（入帳）</span>
+          <span><i style="background:#fdf3dc;border:1px solid #b45309"></i>冷卻：延遲 30 分入帳＋確認</span>
+          <span><i style="background:#b42318"></i>暫停交易</span>
+          <span><i style="background:#f3f4f6;border:1px solid #d1d5db"></i>被拒（超過限額）</span>
+          <span><i style="background:repeating-linear-gradient(45deg,#f3f4f6,#f3f4f6 3px,#fff 3px,#fff 6px);border:1px solid #e5e7eb"></i>暫停後無法再轉</span>
+        </div>
+        <div class="chart-wrap">
+          <div class="chart-title"><span>Session DNA 累積證據 S<sub>t</sub>（CUSUM）</span><span class="muted" id="chartLegend"></span></div>
+          <svg id="chart" viewBox="0 0 660 190" preserveAspectRatio="none"></svg>
+        </div>
+        <div id="gap" class="gap hidden"></div>
+      </div>
+      <aside class="race-side">
+        <div class="phones">
+          <div class="phone-wrap"><div class="phone-label" id="phoneLabel">客戶的手機</div><div class="phone"><div class="screen" id="phone"></div></div></div>
+          <div class="phone-wrap" id="contactWrap"><div class="phone-label">信任聯絡人的手機（第二通道）</div><div class="phone"><div class="screen" id="contact"></div></div><div class="cb" id="callback">外撥回電：尚未觸發</div></div>
+        </div>
+        <div class="card feed"><div class="feed-title">事件與證據（每項 = log 概似比，紅色推向「不是本人」）</div><div id="feed"><div class="muted small">按「▶ 播放」或「下一事件」開始。</div></div></div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- 2 case -->
+  <section id="tab-case" class="tab">
+    <h2>分析師案件卡</h2>
+    <p class="sub">暫停與解除一律由分析師按下；每一句理由都連回時間軸上的事件。客戶訊息用核定範本，LLM 只寫給分析師看的摘要與外撥腳本。</p>
+    <div id="caseBody"></div>
+  </section>
+
+  <!-- 3 eval -->
+  <section id="tab-eval" class="tab">
+    <h2>評估（合成資料、自評結果）</h2>
+    <p class="sub">在瀏覽器裡即時產生並重算：正常 session（約 30% 刻意放入「看起來可疑但其實是本人」的困難負例）與 4 類攻擊變體。門檻只用情境 A 型態調整；其他類型沒有拿來調參。</p>
+    <div id="evalBody"><div class="card muted">計算中…</div></div>
+  </section>
+
+  <!-- 4 campaign -->
+  <section id="tab-campaign" class="tab">
+    <h2>跨案件 Campaign：今晚的暫停案件其實是同一批人</h2>
+    <p class="sub">把被暫停的 session 依共用收款端連起來（受害者–收款端二部圖，union-find 找連通元件）。共用的收款端 → 疑似人頭帳戶提報（第二類指標），並對全行客戶先冷卻。</p>
+    <div class="camp-grid">
+      <div class="card"><svg id="graph" viewBox="0 0 640 440"></svg></div>
+      <div class="card" id="campSide"></div>
+    </div>
+  </section>
+
+  <!-- 5 about -->
+  <section id="tab-about" class="tab">
+    <div class="about-grid" id="aboutBody"></div>
+  </section>
+</main>
+
+<footer class="foot">Prototype · 全部為模擬資料 · 非真實銀行系統</footer>
+
+<div id="demoBar" class="demobar hidden">
+  <div><div class="dt" id="demoStep"></div><div class="dx" id="demoText"></div></div>
+  <div class="db"><button id="dPrev">◀ 上一步</button><button id="dPause">❚❚ 暫停</button><button id="dNext">下一步 ▶</button><button id="dExit">結束</button></div>
+  <div class="prog"><i id="demoProg"></i></div>
+</div>
+
+<script src="engine.js"></script>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

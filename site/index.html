@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototype 比較 · 6 個方案</title>
+<link rel="icon" href="data:,">
+<style>
+:root {
+  --bg:#f6f7fb; --surface:#fff; --ink:#151a2d; --muted:#5d6479; --line:#e3e6ef;
+  --accent:#4f46e5; --accent-ink:#fff; --accent-soft:#eef0ff;
+  --t1:#0f766e; --t1s:#e6f6f4; --t2:#b42318; --t2s:#fdecea; --t3:#7a4cc2; --t3s:#f2ecfb;
+  --ok:#157f3b; --oks:#e7f6ec; --warn:#a15c00; --warns:#fff4e0; --bad:#b42318; --bads:#fdecea;
+  --radius:16px; --shadow:0 1px 2px rgba(16,24,40,.05),0 6px 24px rgba(16,24,40,.06);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg:#0f1220; --surface:#171b2e; --ink:#e8eaf3; --muted:#9aa1b8; --line:#2a3049;
+    --accent:#8b85ff; --accent-ink:#0f1220; --accent-soft:#24244a;
+    --t1:#5ad1c4; --t1s:#123430; --t2:#ff8a7a; --t2s:#3a1a18; --t3:#c3a3ff; --t3s:#2a1f40;
+    --ok:#6fdc8f; --oks:#163322; --warn:#ffc46b; --warns:#3a2a10; --bad:#ff8a7a; --bads:#3a1a18;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 24px rgba(0,0,0,.25);
+  }
+}
+* { box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body { margin:0; background:var(--bg); color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Microsoft JhengHei","Segoe UI",sans-serif;
+  line-height:1.65; font-size:16px; }
+a { color:var(--accent); }
+.wrap { max-width:1120px; margin:0 auto; padding:32px 20px 48px; }
+.hero h1 { font-size:clamp(24px,3.2vw,34px); margin:0 0 6px; letter-spacing:.01em; }
+.hero p.sub { margin:0; color:var(--muted); }
+.note { margin:18px 0 22px; padding:14px 18px; border-radius:12px; background:var(--accent-soft);
+  border:1px solid color-mix(in srgb, var(--accent) 30%, transparent); font-weight:600; font-size:17px; }
+.panel { background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow); }
+.table-wrap { overflow-x:auto; -webkit-overflow-scrolling:touch; }
+table { width:100%; border-collapse:collapse; font-size:14.5px; min-width:760px; }
+th, td { padding:10px 12px; text-align:left; border-bottom:1px solid var(--line); white-space:nowrap; }
+th { font-size:12.5px; color:var(--muted); font-weight:600; position:sticky; top:0; background:var(--surface); }
+th[data-sort] { cursor:pointer; user-select:none; }
+th[data-sort]:hover { color:var(--ink); }
+th[data-sort]::after { content:" ↕"; opacity:.35; }
+th.sorted::after { content:" ↓"; opacity:1; }
+tr:last-child td { border-bottom:none; }
+tbody tr:hover { background:color-mix(in srgb, var(--accent) 5%, transparent); }
+td.num, th.num { text-align:right; font-variant-numeric:tabular-nums; }
+td.strong { font-weight:700; }
+td.name a { color:var(--ink); font-weight:600; text-decoration:none; }
+td.name a:hover { text-decoration:underline; }
+.rank-pill { display:inline-block; min-width:32px; text-align:center; font-weight:700; border-radius:999px;
+  padding:1px 8px; background:var(--accent-soft); color:var(--accent); }
+.mini-open { font-weight:600; text-decoration:none; }
+.track, .chip, .risk { display:inline-block; font-size:12.5px; font-weight:600; padding:2px 10px; border-radius:999px; }
+.chip { background:var(--bg); color:var(--muted); border:1px solid var(--line); }
+.t-t1 { background:var(--t1s); color:var(--t1); }
+.t-t2 { background:var(--t2s); color:var(--t2); }
+.t-t3 { background:var(--t3s); color:var(--t3); }
+.risk-low { background:var(--oks); color:var(--ok); }
+.risk-mid { background:var(--warns); color:var(--warn); }
+.risk-high { background:var(--bads); color:var(--bad); }
+.legend { display:flex; flex-wrap:wrap; gap:8px 14px; padding:10px 14px; font-size:12.5px; color:var(--muted); border-top:1px solid var(--line); }
+.cards { display:grid; gap:22px; margin-top:28px; }
+.card { background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow);
+  padding:22px 24px 20px; scroll-margin-top:16px; }
+.card-head { display:flex; gap:16px; align-items:flex-start; }
+.rank-big { flex:none; width:56px; height:56px; border-radius:14px; display:grid; place-items:center;
+  font-size:22px; font-weight:800; background:var(--accent); color:var(--accent-ink); }
+.head-text { min-width:0; }
+.meta { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:6px; }
+.card h2 { margin:0; font-size:clamp(18px,2.2vw,22px); line-height:1.4; }
+.oneliner { font-size:16.5px; margin:14px 0 16px; }
+.grid2 { display:grid; grid-template-columns:minmax(0,1.35fr) minmax(0,1fr); gap:16px; }
+.card h3 { font-size:14px; margin:0 0 6px; color:var(--muted); letter-spacing:.02em; }
+.card h3 small { font-weight:500; }
+.wow { background:color-mix(in srgb, var(--accent) 6%, var(--surface)); border-radius:12px; padding:14px 16px; }
+.wow p { margin:0; font-size:15px; }
+.scores { border:1px solid var(--line); border-radius:12px; padding:14px 16px; }
+.bar { display:grid; grid-template-columns:5.2em minmax(0,1fr) 2.4em; align-items:center; gap:10px; margin:7px 0; font-size:14px; }
+.bar-track { height:9px; background:var(--bg); border-radius:99px; overflow:hidden; border:1px solid var(--line); }
+.bar-fill { display:block; height:100%; background:var(--accent); border-radius:99px; }
+.bar-val { text-align:right; font-weight:700; font-variant-numeric:tabular-nums; }
+.fit { margin-top:16px; }
+.fit p { margin:0; }
+details { margin-top:14px; border-top:1px dashed var(--line); padding-top:10px; }
+summary { cursor:pointer; color:var(--muted); font-size:14px; font-weight:600; }
+.lists h4 { margin:10px 0 4px; font-size:13.5px; }
+.lists ul { margin:0; padding-left:1.2em; font-size:14px; color:var(--muted); }
+.lists li { margin:2px 0; }
+.card-actions { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-top:18px; }
+.btn-open { display:inline-block; padding:14px 26px; border-radius:12px; background:var(--accent); color:var(--accent-ink);
+  font-size:17px; font-weight:700; text-decoration:none; box-shadow:0 4px 14px color-mix(in srgb, var(--accent) 35%, transparent); }
+.btn-open:hover { filter:brightness(1.08); }
+.btn-open:focus-visible, .btn-ghost:focus-visible { outline:3px solid color-mix(in srgb, var(--accent) 50%, transparent); outline-offset:2px; }
+.btn-ghost { display:inline-block; padding:10px 16px; border-radius:10px; border:1px solid var(--line); color:var(--ink);
+  text-decoration:none; font-weight:600; font-size:14.5px; background:var(--surface); }
+.btn-ghost:hover { border-color:var(--accent); color:var(--accent); }
+.swipe { display:none; }
+.hint { color:var(--muted); font-size:14px; }
+.site-foot { text-align:center; color:var(--muted); font-size:13.5px; padding:28px 0 8px; }
+@media (max-width:760px) {
+  .wrap { padding:22px 14px 36px; }
+  .grid2 { grid-template-columns:minmax(0,1fr); }
+  .card { padding:18px 16px; }
+  .rank-big { width:44px; height:44px; font-size:18px; border-radius:12px; }
+  .btn-open { width:100%; text-align:center; }
+  .swipe { display:inline; font-weight:600; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <h1>6 個 Prototype，你來選</h1>
+    <p class="sub">排名來自 4 位模擬評審（銀行價值、可行性、Demo 力、新穎度），只供參考。點表頭可以重新排序。</p>
+  </header>
+  <div class="note">主觀選擇交給你：每個都點進去按 ▶ Demo 模式 看 2 分鐘</div>
+
+  <div class="panel">
+    <div class="table-wrap">
+      <table id="cmp">
+        <thead><tr>
+          <th class="num" data-sort="rank" data-dir="asc">排名</th>
+          <th>方案</th>
+          <th>賽道</th>
+          <th class="num" data-sort="bank">銀行價值</th>
+          <th class="num" data-sort="feasibility">可行性</th>
+          <th class="num" data-sort="demo">Demo 力</th>
+          <th class="num" data-sort="novelty">新穎度</th>
+          <th class="num" data-sort="avg">平均</th>
+          <th class="num" data-sort="hours" data-dir="asc">工時(h)</th>
+          <th>風險</th>
+          <th></th>
+        </tr></thead>
+        <tbody>
+          <tr data-rank="1" data-avg="6.625" data-bank="7" data-feasibility="6" data-demo="7" data-novelty="6.5" data-hours="19"><td class="num"><span class="rank-pill">#1</span></td><td class="name"><a href="#card-ask-first">先問一句 Ask-First</a></td><td><span class="track t-t2" title="Track 2: AI for Trust &amp; Safety">T2</span></td><td class="num">7</td><td class="num">6</td><td class="num">7</td><td class="num">6.5</td><td class="num strong">6.6</td><td class="num">19</td><td><span class="risk risk-mid">中</span></td><td><a class="mini-open" href="./ask-first/index.html">開啟 →</a></td></tr><tr data-rank="2" data-avg="6.5" data-bank="6" data-feasibility="6" data-demo="7" data-novelty="7" data-hours="14"><td class="num"><span class="rank-pill">#2</span></td><td class="name"><a href="#card-inheritance">繼承小幫手 Inheritance Concierge</a></td><td><span class="track t-t1" title="Track 1: AI Banking Agents">T1</span></td><td class="num">6</td><td class="num">6</td><td class="num">7</td><td class="num">7</td><td class="num strong">6.5</td><td class="num">14</td><td><span class="risk risk-mid">中</span></td><td><a class="mini-open" href="./inheritance/index.html">開啟 →</a></td></tr><tr data-rank="3" data-avg="6.375" data-bank="6.5" data-feasibility="6" data-demo="7" data-novelty="6" data-hours="14"><td class="num"><span class="rank-pill">#3</span></td><td class="name"><a href="#card-session-dna">不是你本人</a></td><td><span class="track t-t2" title="Track 2: AI for Trust &amp; Safety">T2</span></td><td class="num">6.5</td><td class="num">6</td><td class="num">7</td><td class="num">6</td><td class="num strong">6.4</td><td class="num">14</td><td><span class="risk risk-mid">中</span></td><td><a class="mini-open" href="./session-dna/index.html">開啟 →</a></td></tr><tr data-rank="4" data-avg="6.375" data-bank="6" data-feasibility="5.5" data-demo="7" data-novelty="7" data-hours="14"><td class="num"><span class="rank-pill">#4</span></td><td class="name"><a href="#card-cashpilot">週轉雷達 Supplier Radar</a></td><td><span class="track t-t3" title="Track 3: Open Finance x AI（備案 Track 1: AI Banking Agents）">T3</span></td><td class="num">6</td><td class="num">5.5</td><td class="num">7</td><td class="num">7</td><td class="num strong">6.4</td><td class="num">14</td><td><span class="risk risk-mid">中</span></td><td><a class="mini-open" href="./cashpilot/index.html">開啟 →</a></td></tr><tr data-rank="5" data-avg="6.25" data-bank="6" data-feasibility="5" data-demo="7" data-novelty="7" data-hours="15.5"><td class="num"><span class="rank-pill">#5</span></td><td class="name"><a href="#card-muleradar">車手雷達 MuleRadar</a></td><td><span class="track t-t2" title="Track 2: AI for Trust &amp; Safety">T2</span></td><td class="num">6</td><td class="num">5</td><td class="num">7</td><td class="num">7</td><td class="num strong">6.2</td><td class="num">15.5</td><td><span class="risk risk-mid">中</span></td><td><a class="mini-open" href="./muleradar/index.html">開啟 →</a></td></tr><tr data-rank="6" data-avg="6.125" data-bank="6" data-feasibility="5" data-demo="7" data-novelty="6.5" data-hours="23.5"><td class="num"><span class="rank-pill">#6</span></td><td class="name"><a href="#card-agentgate">AgentGate 開放 API 守門員</a></td><td><span class="track t-t3" title="Track 3: Open Finance x AI">T3</span></td><td class="num">6</td><td class="num">5</td><td class="num">7</td><td class="num">6.5</td><td class="num strong">6.1</td><td class="num">23.5</td><td><span class="risk risk-mid">中</span></td><td><a class="mini-open" href="./agentgate/index.html">開啟 →</a></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="legend">
+      <span><span class="track t-t1">T1</span> AI Banking Agents</span>
+      <span><span class="track t-t2">T2</span> AI for Trust &amp; Safety</span>
+      <span><span class="track t-t3">T3</span> Open Finance x AI</span>
+      <span>工時＝預估建置時數</span>
+      <span class="swipe">表格可左右滑動 ↔</span>
+    </div>
+  </div>
+
+  <main class="cards">
+
+<article class="card" id="card-ask-first">
+  <header class="card-head">
+    <div class="rank-big" aria-label="排名 1">#1</div>
+    <div class="head-text">
+      <div class="meta">
+        <span class="track t-t2">Track 2: AI for Trust &amp; Safety</span>
+        <span class="chip">⏱ 19 小時</span>
+        <span class="risk risk-mid">風險 中</span>
+      </div>
+      <h2>先問一句 Ask-First：臨櫃關懷 Copilot</h2>
+    </div>
+  </header>
+  <p class="oneliner">臨櫃關懷提問時，即時抓出「客戶說的用途」和「錢的去向」對不上的地方，挑出下一個最有鑑別力的問題，再用溫和的台灣口吻建議行員怎麼說；決定權永遠在行員。</p>
+  <div class="grid2">
+    <section class="wow">
+      <h3>✨ Wow 時刻</h3>
+      <p>陳阿姨說「要裝修房子」，矛盾卡把「裝修」劃掉（收款人是今天新增的跨行個人戶、一次付清整筆定存），系統挑出「檢警來電」這一題。她接著說出「檢察官說要放到監管帳戶，不能跟家人講」，等級跳到「聯絡」。行員按下通知後，女兒手機收到一則沒有連結、沒有金額、沒有密語的訊息；女兒自己撥官方客服報案件碼，HMAC 驗證成功，最後顯示 NT$1,200,000 保住了（模擬）。對照組李阿姨買車，2 題就放行。</p>
+    </section>
+    <section class="scores">
+      <h3>評審分數 <small>（滿分 10・平均 6.6）</small></h3>
+      <div class="bar"><span class="bar-label">銀行價值</span><span class="bar-track"><span class="bar-fill" style="width:70%"></span></span><span class="bar-val">7</span></div><div class="bar"><span class="bar-label">可行性</span><span class="bar-track"><span class="bar-fill" style="width:60%"></span></span><span class="bar-val">6</span></div><div class="bar"><span class="bar-label">Demo 力</span><span class="bar-track"><span class="bar-fill" style="width:70%"></span></span><span class="bar-val">7</span></div><div class="bar"><span class="bar-label">新穎度</span><span class="bar-track"><span class="bar-fill" style="width:65%"></span></span><span class="bar-val">6.5</span></div>
+    </section>
+  </div>
+  <section class="fit">
+    <h3>適合團隊，如果⋯</h3>
+    <p>團隊想做最貼近主辦銀行日常業務（臨櫃關懷、指定聯絡人、AI 有溫度）的題目，而且有人今晚就能用自己的帳號開好 LINE 官方帳號與 Messaging API、明天中午前把影片錄完；也適合想用數學（貝氏證據累積、期望資訊增益）做出技術差異的隊伍。</p>
+  </section>
+  <details>
+    <summary>真的有算的 10 項 / 模擬的 6 項</summary>
+    <div class="grid2 lists">
+      <div><h4>真的有算</h4><ul><li>各詐騙樣態的 log 概似比證據累積，加上分級風險等級（觀察/關懷/暫緩/聯絡，非機率）</li><li>每項證據的留一法貢獻（為什麼清單）</li><li>故事 vs 金流矛盾偵測（用途對照收款人型態、金額、開戶天數；分 Tier A/B 資料層級）</li><li>「像被教過的答案」偵測（字元 n-gram TF-IDF 比對教唆說詞）</li><li>以期望資訊增益挑下一題（Bayesian active questioning），含停止規則</li><li>165 公告 TF-IDF 檢索加樣態加權引用</li><li>送 LLM 前的個資遮蔽、1 RPS token bucket 與回合快取鍵</li><li>HMAC-SHA256 案件碼產生與驗證（WebCrypto，附純 JS 備援）</li><li>SHA-256 雜湊鏈稽核紀錄（驗證、竄改偵測、匯出 JSON）</li><li>合成評估：EIG、固定順序、照表念完三種策略的題數、偵測率與誤報率比較</li></ul></div>
+      <div><h4>模擬／預錄</h4><ul><li>LLM 建議說法（顯示實際 prompt，回應為預錄範本；明天接 Bedrock Claude Haiku）</li><li>家屬手機推播（網頁示意；正式版用 LINE Messaging API 推到實體手機）</li><li>165 公告內容（團隊改寫的示意摘要，正式版接 data.gov.tw 38262）</li><li>所有客戶、收款人、帳號、電話（全部虛構）</li><li>規則權重與題目概似值（手設，未校準）</li><li>保住金額與評估數字（合成資料）</li></ul></div>
+    </div>
+  </details>
+  <footer class="card-actions">
+    <a class="btn-open" href="./ask-first/index.html">打開 Prototype →</a>
+    <a class="btn-ghost" href="./ask-first/index.html?demo=1">▶ 直接播放 Demo</a>
+    <a class="btn-ghost" href="./ask-first/README.md">README.md</a>
+  </footer>
+</article>
+<article class="card" id="card-inheritance">
+  <header class="card-head">
+    <div class="rank-big" aria-label="排名 2">#2</div>
+    <div class="head-text">
+      <div class="meta">
+        <span class="track t-t1">Track 1: AI Banking Agents</span>
+        <span class="chip">⏱ 14 小時</span>
+        <span class="risk risk-mid">風險 中</span>
+      </div>
+      <h2>繼承小幫手 Inheritance Concierge</h2>
+    </div>
+  </header>
+  <p class="oneliner">家屬在家回答問題（不上傳證件），規則引擎依民法逐條算出繼承人、應繼分與這個家專屬的文件清單；行員端再以 LLM 抽取臨櫃掃描的文件、與問卷交叉比對，目標是一次臨櫃、零次退件。</p>
+  <div class="grid2">
+    <section class="wow">
+      <h3>✨ Wow 時刻</h3>
+      <p>拖動「長子過世日期」滑桿：早於父親時孫子代位繼承（1/2、1/4、1/4）；同一天時引擎拒算並轉人工（同時死亡推定）；晚於父親時樹即時重排成再轉繼承，長媳成為繼承人，應繼分變 1/2、1/6、1/6、1/6，特別代理人提示同步更新，每一步都附法條。</p>
+    </section>
+    <section class="scores">
+      <h3>評審分數 <small>（滿分 10・平均 6.5）</small></h3>
+      <div class="bar"><span class="bar-label">銀行價值</span><span class="bar-track"><span class="bar-fill" style="width:60%"></span></span><span class="bar-val">6</span></div><div class="bar"><span class="bar-label">可行性</span><span class="bar-track"><span class="bar-fill" style="width:60%"></span></span><span class="bar-val">6</span></div><div class="bar"><span class="bar-label">Demo 力</span><span class="bar-track"><span class="bar-fill" style="width:70%"></span></span><span class="bar-val">7</span></div><div class="bar"><span class="bar-label">新穎度</span><span class="bar-track"><span class="bar-fill" style="width:70%"></span></span><span class="bar-val">7</span></div>
+    </section>
+  </div>
+  <section class="fit">
+    <h3>適合團隊，如果⋯</h3>
+    <p>團隊想要一個情感強、Demo 好記、法律判定可驗證（不怕 LLM 幻覺）的 Track 1 作品，願意花時間逐句校對法條用語，且接受核心深度在規則引擎而不是量化模型。</p>
+  </section>
+  <details>
+    <summary>真的有算的 8 項 / 模擬的 5 項</summary>
+    <div class="grid2 lists">
+      <div><h4>真的有算</h4><ul><li>確定性民法繼承引擎（1138、1139、1140 多層代位、1141、1144、1145、1176 I–VI、再轉繼承遞迴），BigInt 有理數</li><li>範圍護欄：遺囑／特留分、同日死亡、無人承認繼承 → 轉人工；1174 只提示知悉日與法院函，不判定效力</li><li>未成年與特別代理人偵測（民法 106、1086 II）、國外繼承人、1151 給付說明</li><li>依案件動態產生的文件清單、臨櫃齊備檢核狀態機與稽核軌跡</li><li>民國日期 → 西元換算與驗證、以父母欄姓名連結多份戶籍謄本、家族圖驗證</li><li>不錨定的身分證字號遮罩＋校驗碼檢查；LLM 輸出護欄（分數、人名、禁用字、人工審核聲明）</li><li>15 個手算情境＋可重現的隨機家族樹性質測試（500 棵、0 違反），瀏覽器與 Node 皆可跑</li><li>動畫 SVG 家族樹（代位／再轉／拋棄視覺語言）與時間軸反事實滑桿</li></ul></div>
+      <div><h4>模擬／預錄</h4><ul><li>LLM 文件抽取（行員端 Bedrock 多模態）：顯示真實 prompt 與 tool schema，回應為預錄 JSON</li><li>LLM 白話說明：只預錄代位與再轉兩種情境，其他情境顯示引擎模板說明</li><li>5 份合成文件為 HTML 範例，不是影像辨識</li><li>預約臨櫃、線上申請存款餘額證明、補件、受理／退件僅為畫面狀態，不連任何系統、不移動款項</li><li>「常見誤解 vs 引擎」非 LLM 實測</li></ul></div>
+    </div>
+  </details>
+  <footer class="card-actions">
+    <a class="btn-open" href="./inheritance/index.html">打開 Prototype →</a>
+    <a class="btn-ghost" href="./inheritance/index.html?demo=1">▶ 直接播放 Demo</a>
+    <a class="btn-ghost" href="./inheritance/README.md">README.md</a>
+  </footer>
+</article>
+<article class="card" id="card-session-dna">
+  <header class="card-head">
+    <div class="rank-big" aria-label="排名 3">#3</div>
+    <div class="head-text">
+      <div class="meta">
+        <span class="track t-t2">Track 2: AI for Trust &amp; Safety</span>
+        <span class="chip">⏱ 14 小時</span>
+        <span class="risk risk-mid">風險 中</span>
+      </div>
+      <h2>不是你本人：登入後的 Session 行為守門員</h2>
+    </div>
+  </header>
+  <p class="oneliner">2FA 證明手機，不證明人：把登入後整段操作當序列累積證據（LLR + CUSUM），盜轉第 1～2 筆就暫停，而且從不向可能被控制的手機要確認。</p>
+  <div class="grid2">
+    <section class="wow">
+      <h3>✨ Wow 時刻</h3>
+      <p>三線賽跑：惡意程式在手機上自動按下業界的「是我」推播，今日管控放行、17 筆拆單全數入帳 NT$230,000；不是你本人判定裝置不可信、不採計本機回覆，第 1 筆即暫停（NT$0 入帳），改打給信任聯絡人。接著情境 B 攻擊者不碰設定，單一硬規則 0 次觸發，累積證據仍在第 2 筆暫停。</p>
+    </section>
+    <section class="scores">
+      <h3>評審分數 <small>（滿分 10・平均 6.4）</small></h3>
+      <div class="bar"><span class="bar-label">銀行價值</span><span class="bar-track"><span class="bar-fill" style="width:65%"></span></span><span class="bar-val">6.5</span></div><div class="bar"><span class="bar-label">可行性</span><span class="bar-track"><span class="bar-fill" style="width:60%"></span></span><span class="bar-val">6</span></div><div class="bar"><span class="bar-label">Demo 力</span><span class="bar-track"><span class="bar-fill" style="width:70%"></span></span><span class="bar-val">7</span></div><div class="bar"><span class="bar-label">新穎度</span><span class="bar-track"><span class="bar-fill" style="width:60%"></span></span><span class="bar-val">6</span></div>
+    </section>
+  </div>
+  <section class="fit">
+    <h3>適合團隊，如果⋯</h3>
+    <p>隊上有人能把統計講清楚（LLR／CUSUM／等誤擾比較），也願意在台上誠實講漏網與誤擾代價；想在 Track 2 用「不是 chatbot、可量化 NT$ 與 time-to-stop」打銀行評審，並能扛住『這不就是 BioCatch？』和『法源是什麼？』這兩題。</p>
+  </section>
+  <details>
+    <summary>真的有算的 8 項 / 模擬的 5 項</summary>
+    <div class="grid2 lists">
+      <div><h4>真的有算</h4><ul><li>每位客戶 90 天合成行為基線（seeded，可重現）</li><li>逐事件 log 概似比 + CUSUM，門檻由 Wald SPRT 邊界推得，跨 session 證據半衰期</li><li>三條管控線：今日管控（限額、新收款人速度、夜間規則、本機推播）、單一硬規則、Session DNA</li><li>裝置不可信時改走外撥＋信任聯絡人的處置政策與冷卻入帳模型</li><li>瀏覽器即時評估：400 正常 session（含 30% 困難負例）× 240 攻擊變體、門檻掃描、等誤擾比較</li><li>跨受害者 campaign：二部圖 union-find 找共用人頭與出金管道</li><li>WebCrypto SHA-256 雜湊鏈稽核紀錄</li><li>客戶訊息由原因碼 → 核定範本組成</li></ul></div>
+      <div><h4>模擬／預錄</h4><ul><li>所有客戶、帳號、交易（虛構）</li><li>盜用模型先驗（依公開報導型態設定）</li><li>Android 提議訊號（無障礙服務／遠端控制、確認頁停留）</li><li>LLM 分析師摘要與外撥腳本（顯示實際 prompt，回應為預寫的模擬回應）</li><li>外撥回電與信任聯絡人來電畫面</li></ul></div>
+    </div>
+  </details>
+  <footer class="card-actions">
+    <a class="btn-open" href="./session-dna/index.html">打開 Prototype →</a>
+    <a class="btn-ghost" href="./session-dna/index.html?demo=1">▶ 直接播放 Demo</a>
+    <a class="btn-ghost" href="./session-dna/README.md">README.md</a>
+  </footer>
+</article>
+<article class="card" id="card-cashpilot">
+  <header class="card-head">
+    <div class="rank-big" aria-label="排名 4">#4</div>
+    <div class="head-text">
+      <div class="meta">
+        <span class="track t-t3">Track 3: Open Finance x AI（備案 Track 1: AI Banking Agents）</span>
+        <span class="chip">⏱ 14 小時</span>
+        <span class="risk risk-mid">風險 中</span>
+      </div>
+      <h2>週轉雷達 Supplier Radar：上市客戶月營收公告日，自動替 SME 與 RM 預警 13 週現金缺口</h2>
+    </div>
+  </header>
+  <p class="oneliner">您客戶的月營收公告，就是您的現金流預警。公告日 agent 自動重算銀行轄下 SME 的 13 週現金，用 NT$ 成本排出解法，老闆一次簽章後把每個數字都可追溯的前置包交給 RM，且可隨時撤回。</p>
+  <div class="grid2">
+    <section class="wow">
+      <h3>✨ Wow 時刻</h3>
+      <p>綠色現金帶在營收公告後於 1/5 發薪日轉紅（61% 機率不足，Excel 看不到，提前 56 天）；最後老闆撤回授權，RM 主控台即時封鎖並顯示『已用於審核的資料依規定唯讀留存』。</p>
+    </section>
+    <section class="scores">
+      <h3>評審分數 <small>（滿分 10・平均 6.4）</small></h3>
+      <div class="bar"><span class="bar-label">銀行價值</span><span class="bar-track"><span class="bar-fill" style="width:60%"></span></span><span class="bar-val">6</span></div><div class="bar"><span class="bar-label">可行性</span><span class="bar-track"><span class="bar-fill" style="width:55%"></span></span><span class="bar-val">5.5</span></div><div class="bar"><span class="bar-label">Demo 力</span><span class="bar-track"><span class="bar-fill" style="width:70%"></span></span><span class="bar-val">7</span></div><div class="bar"><span class="bar-label">新穎度</span><span class="bar-track"><span class="bar-fill" style="width:70%"></span></span><span class="bar-val">7</span></div>
+    </section>
+  </div>
+  <section class="fit">
+    <h3>適合團隊，如果⋯</h3>
+    <p>隊長能在明天早上用真實 TWSE/MOPS 資料做出一張「買方營收偏離 → DPO 拉長」的非循環證據圖（這是隊長的供應鏈現金流研究專長）；團隊想要一個銀行評審願意試辦（RM 組合熱圖）、又有量化深度而非聊天機器人的作品。</p>
+  </section>
+  <details>
+    <summary>真的有算的 10 項 / 模擬的 6 項</summary>
+    <div class="grid2 lists">
+      <div><h4>真的有算</h4><ul><li>3 個月滾動營收年增率 vs 自身 24 個月常態的 z 分數訊號</li><li>付款延遲模型（歷史延遲抽樣 + β 平移，同路徑共用買方衝擊）</li><li>Monte Carlo 5,000 路徑 × 91 天，分位數帶、關鍵日不足機率、P90 所需資金</li><li>Excel 基準與傳統門檻提醒的發現時間比較</li><li>方案排序：每方案重跑模擬 + NT$ 成本，規則不讀取商品所屬機構</li><li>重複融資檢查：SHA-256 發票指紋比對承購登錄</li><li>LLM 數字驗證器（真的退回含 facts 外數字的草稿）</li><li>資料護照：WebCrypto Ed25519/ECDSA 簽章、72 小時期限、撤回清單、RM 端每秒驗證</li><li>SHA-256 雜湊鏈稽核紀錄與完整性驗證</li><li>RM 組合曝險熱圖（50 家 SME × 5 家上市買方）</li></ul></div>
+      <div><h4>模擬／預錄</h4><ul><li>所有 SME、發票、帳戶、人名、統編（虛構，DEMO- 前綴）</li><li>上市買方月營收（示意序列，明天換 TWSE/FinMind 真實資料）</li><li>β = 8 天/σ 為假設（明天以 MOPS DPO 校準）</li><li>利率（示意值，明天換央行公開資料）</li><li>LLM 回應（預寫範本，數字由引擎即時填入並經真驗證器檢查）</li><li>工商憑證簽章流程（以 WebCrypto 示意）</li></ul></div>
+    </div>
+  </details>
+  <footer class="card-actions">
+    <a class="btn-open" href="./cashpilot/index.html">打開 Prototype →</a>
+    <span class="hint">進去後按右上角 ▶ Demo 模式</span>
+    <a class="btn-ghost" href="./cashpilot/README.md">README.md</a>
+  </footer>
+</article>
+<article class="card" id="card-muleradar">
+  <header class="card-head">
+    <div class="rank-big" aria-label="排名 5">#5</div>
+    <div class="head-text">
+      <div class="meta">
+        <span class="track t-t2">Track 2: AI for Trust &amp; Safety</span>
+        <span class="chip">⏱ 15.5 小時</span>
+        <span class="risk risk-mid">風險 中</span>
+      </div>
+      <h2>車手雷達 MuleRadar：被害報案進來，幾秒內追到錢在哪、還能攔多少，並用盲比對找出還沒用過的車手</h2>
+    </div>
+  </header>
+  <p class="oneliner">三家銀行各自只在自己的帳本上逐跳追蹤、只傳下一跳，算出仍在網內可圈存的金額；再以 ECDH 盲比對手機與裝置指紋、只揭露交集，找出同集團尚未動用的帳戶，由分析師核准預先設控。</p>
+  <div class="grid2">
+    <section class="wow">
+      <h3>✨ Wow 時刻</h3>
+      <p>各行視角下每家只看到 1–2 個車手（單行規則只抓到 2/9）；按下盲比對後，畫面上跑出瀏覽器真正算出的 32-byte 盲化點，乙銀行只得知『李○婷與某同業案件帳戶共用裝置』，切到標明『僅供展示』的上帝視角，9 個集團帳戶全部浮現，KPI 顯示『非交集資料揭露 0 筆』與『仍在網內 NT$594,051（70%）』。</p>
+    </section>
+    <section class="scores">
+      <h3>評審分數 <small>（滿分 10・平均 6.2）</small></h3>
+      <div class="bar"><span class="bar-label">銀行價值</span><span class="bar-track"><span class="bar-fill" style="width:60%"></span></span><span class="bar-val">6</span></div><div class="bar"><span class="bar-label">可行性</span><span class="bar-track"><span class="bar-fill" style="width:50%"></span></span><span class="bar-val">5</span></div><div class="bar"><span class="bar-label">Demo 力</span><span class="bar-track"><span class="bar-fill" style="width:70%"></span></span><span class="bar-val">7</span></div><div class="bar"><span class="bar-label">新穎度</span><span class="bar-track"><span class="bar-fill" style="width:70%"></span></span><span class="bar-val">7</span></div>
+    </section>
+  </div>
+  <section class="fit">
+    <h3>適合團隊，如果⋯</h3>
+    <p>隊上有人能在台上講清楚『追蹤走電文、比對才用 PSI』並扛得住密碼學與 AML 追問；想做一個評審晚餐還記得、數字是錢（可攔回 NT$）而不是 AUC 的 Track 2 作品；願意誠實展示合成資料限制與公平性風險。</p>
+  </section>
+  <details>
+    <summary>真的有算的 7 項 / 模擬的 6 項</summary>
+    <div class="grid2 lists">
+      <div><h4>真的有算</h4><ul><li>每行只讀自己帳本的時序追蹤（pro-rata 汙染比例、金額守恆）與跨行接力佇列，乙銀行會被觸發第二輪</li><li>視角知識模型：每家能看到什麼由自己的帳本＋實際收到的匯流排訊息算出</li><li>7 項指標評分引擎，分數可拆解為證據清單；居留身分不計分</li><li>ECDH P-256 盲比對 PSI（WebCrypto SubtleCrypto deriveBits，BigInt 後備），含案號網域分隔、集合上限閘門與位元組計數</li><li>攔阻時間模擬（凍結時間 vs 可攔回金額曲線，延遲可拖曳）</li><li>種子固定的合成整體評估：30 集團、60,000 帳戶，單行 vs 聯防偵測率、可攔回比例、移工誤報壓力測試</li><li>PSI 實驗室：自行輸入集合、看實際傳輸 hex 與各方得知內容、列舉攻擊被閘門拒絕</li></ul></div>
+      <div><h4>模擬／預錄</h4><ul><li>全部帳戶、人名、電話、身分證為虛構資料</li><li>集團後續出金時間表（只供模擬比較用）</li><li>同業人工聯繫所需時間（可調假設，預設 90 分）</li><li>LLM 預警通報草稿：顯示實際 prompt，回應為模板化罐頭文字，未呼叫 Bedrock</li><li>三家銀行在同一瀏覽器內執行，匯流排為記憶體訊息</li><li>指標名稱為類別示意，未逐條對應主管機關公告文字</li></ul></div>
+    </div>
+  </details>
+  <footer class="card-actions">
+    <a class="btn-open" href="./muleradar/index.html">打開 Prototype →</a>
+    <a class="btn-ghost" href="./muleradar/index.html?demo=1">▶ 直接播放 Demo</a>
+    <a class="btn-ghost" href="./muleradar/README.md">README.md</a>
+  </footer>
+</article>
+<article class="card" id="card-agentgate">
+  <header class="card-head">
+    <div class="rank-big" aria-label="排名 6">#6</div>
+    <div class="head-text">
+      <div class="meta">
+        <span class="track t-t3">Track 3: Open Finance x AI</span>
+        <span class="chip">⏱ 23.5 小時</span>
+        <span class="risk risk-mid">風險 中</span>
+      </div>
+      <h2>AgentGate 開放 API 守門員：讓銀行安全接納第三方 AI agent</h2>
+    </div>
+  </header>
+  <p class="oneliner">接在銀行既有 API Gateway 後面的決策服務：TSP agent 有簽章身分、依宣告用途縮成最小權限；呼叫偏離用途就暫停交易並請客戶本人確認，只撤銷那一個 agent。LLM 不參與放行決策。</p>
+  <div class="grid2">
+    <section class="wow">
+      <h3>✨ Wow 時刻</h3>
+      <p>被交易備註提示注入的「理財管家Pro」在白天轉帳 NT$4,800 給首次收款人。三欄並排：靜態 OAuth 通過、既有金額／頻率規則通過，只有 AgentGate 判斷「在此用途下這一步的機率只有 0.002」而暫停。客戶在手機按「不是我」後，後續呼叫全部回 401，另外兩個 agent 照常運作。同一劇本下，基準控制會轉出 NT$17,300，AgentGate 為 NT$0（逐筆計算，模擬情境）。</p>
+    </section>
+    <section class="scores">
+      <h3>評審分數 <small>（滿分 10・平均 6.1）</small></h3>
+      <div class="bar"><span class="bar-label">銀行價值</span><span class="bar-track"><span class="bar-fill" style="width:60%"></span></span><span class="bar-val">6</span></div><div class="bar"><span class="bar-label">可行性</span><span class="bar-track"><span class="bar-fill" style="width:50%"></span></span><span class="bar-val">5</span></div><div class="bar"><span class="bar-label">Demo 力</span><span class="bar-track"><span class="bar-fill" style="width:70%"></span></span><span class="bar-val">7</span></div><div class="bar"><span class="bar-label">新穎度</span><span class="bar-track"><span class="bar-fill" style="width:65%"></span></span><span class="bar-val">6.5</span></div>
+    </section>
+  </div>
+  <section class="fit">
+    <h3>適合團隊，如果⋯</h3>
+    <p>隊伍想認真打 Track 3，有人能把開放銀行、TSP 與銀行端風控講清楚；偏好「決定性規則＋可解釋模型、LLM 不做決策」這種評審信得過的設計；也能接受 B2B、銀行內部視角的故事（現場用手機推播與三欄比較讓它變具體）。</p>
+  </section>
+  <details>
+    <summary>真的有算的 11 項 / 模擬的 5 項</summary>
+    <div class="grid2 lists">
+      <div><h4>真的有算</h4><ul><li>WebCrypto Ed25519 請求簽章與驗章（RFC 9421 子集）；token 被盜重放時真的驗章失敗</li><li>客戶手機金鑰簽署委託書，每次轉帳前驗證</li><li>由宣告用途編譯成的呼叫轉移 Markov 模型，以 surprise 計算用途漂移，每次觸發都附上可解釋的機率</li><li>行為基線 z-score（讀取速率、讀取月數、寫入比例）</li><li>決定性政策引擎 decide()，輸出 allow/flag/step_up/hold/deny 與 reason codes</li><li>同一筆呼叫分別用靜態 OAuth、既有規則、AgentGate 三種防線判斷</li><li>step-up 狀態機：暫停、後續 HOLD、撤銷、401</li><li>基準與 AgentGate 的金額逐筆計算</li><li>SHA-256 雜湊鏈稽核：可驗證、可模擬竄改</li><li>決策延遲實測（重跑 50 次取平均）</li><li>Decision API what-if 試算台</li></ul></div>
+      <div><h4>模擬／預錄</h4><ul><li>所有人物、TSP、帳號、名冊編號、警示清單都是虛構的</li><li>三個 LLM 面板（上架審查草稿、TSP 端 agent 推理、事件報告）是固定或模板回應，未呼叫 Bedrock</li><li>決定性劇本與前端模擬時鐘；沒有真的後端或 mock bank API</li><li>行為基線的平均值與標準差、用途模型的機率表是人工設定的</li><li>銀行公會 TSP 名冊串接只是概念示意</li></ul></div>
+    </div>
+  </details>
+  <footer class="card-actions">
+    <a class="btn-open" href="./agentgate/index.html">打開 Prototype →</a>
+    <a class="btn-ghost" href="./agentgate/index.html?demo=1">▶ 直接播放 Demo</a>
+    <a class="btn-ghost" href="./agentgate/README.md">README.md</a>
+  </footer>
+</article>
+  </main>
+
+  <footer class="site-foot">Prototype · 全部為模擬資料</footer>
+</div>
+<script>
+(function () {
+  var table = document.getElementById('cmp');
+  if (!table) return;
+  var tbody = table.tBodies[0];
+  var heads = table.querySelectorAll('th[data-sort]');
+  function sortBy(th) {
+    var key = th.getAttribute('data-sort');
+    var asc = th.getAttribute('data-dir') === 'asc';
+    var rows = Array.prototype.slice.call(tbody.rows);
+    rows.sort(function (a, b) {
+      var x = parseFloat(a.getAttribute('data-' + key)) || 0;
+      var y = parseFloat(b.getAttribute('data-' + key)) || 0;
+      var d = asc ? x - y : y - x;
+      return d !== 0 ? d : (parseFloat(a.getAttribute('data-rank')) - parseFloat(b.getAttribute('data-rank')));
+    });
+    rows.forEach(function (r) { tbody.appendChild(r); });
+    Array.prototype.forEach.call(heads, function (h) { h.classList.remove('sorted'); });
+    th.classList.add('sorted');
+  }
+  Array.prototype.forEach.call(heads, function (th) {
+    th.setAttribute('tabindex', '0');
+    th.addEventListener('click', function () { sortBy(th); });
+    th.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); sortBy(th); } });
+  });
+  heads[0].classList.add('sorted');
+})();
+</script>
+</body>
+</html>

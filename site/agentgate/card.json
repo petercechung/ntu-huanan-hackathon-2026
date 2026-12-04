@@ -1,0 +1,30 @@
+{
+  "slug": "agentgate",
+  "title": "AgentGate 開放 API 守門員：讓銀行安全接納第三方 AI agent",
+  "track": "Track 3: Open Finance x AI",
+  "one_liner": "接在銀行既有 API Gateway 後面的決策服務：TSP agent 有簽章身分、依宣告用途縮成最小權限；呼叫偏離用途就暫停交易並請客戶本人確認，只撤銷那一個 agent。LLM 不參與放行決策。",
+  "wow_moment": "被交易備註提示注入的「理財管家Pro」在白天轉帳 NT$4,800 給首次收款人。三欄並排：靜態 OAuth 通過、既有金額／頻率規則通過，只有 AgentGate 判斷「在此用途下這一步的機率只有 0.002」而暫停。客戶在手機按「不是我」後，後續呼叫全部回 401，另外兩個 agent 照常運作。同一劇本下，基準控制會轉出 NT$17,300，AgentGate 為 NT$0（逐筆計算，模擬情境）。",
+  "what_is_real": [
+    "WebCrypto Ed25519 請求簽章與驗章（RFC 9421 子集）；token 被盜重放時真的驗章失敗",
+    "客戶手機金鑰簽署委託書，每次轉帳前驗證",
+    "由宣告用途編譯成的呼叫轉移 Markov 模型，以 surprise 計算用途漂移，每次觸發都附上可解釋的機率",
+    "行為基線 z-score（讀取速率、讀取月數、寫入比例）",
+    "決定性政策引擎 decide()，輸出 allow/flag/step_up/hold/deny 與 reason codes",
+    "同一筆呼叫分別用靜態 OAuth、既有規則、AgentGate 三種防線判斷",
+    "step-up 狀態機：暫停、後續 HOLD、撤銷、401",
+    "基準與 AgentGate 的金額逐筆計算",
+    "SHA-256 雜湊鏈稽核：可驗證、可模擬竄改",
+    "決策延遲實測（重跑 50 次取平均）",
+    "Decision API what-if 試算台"
+  ],
+  "what_is_simulated": [
+    "所有人物、TSP、帳號、名冊編號、警示清單都是虛構的",
+    "三個 LLM 面板（上架審查草稿、TSP 端 agent 推理、事件報告）是固定或模板回應，未呼叫 Bedrock",
+    "決定性劇本與前端模擬時鐘；沒有真的後端或 mock bank API",
+    "行為基線的平均值與標準差、用途模型的機率表是人工設定的",
+    "銀行公會 TSP 名冊串接只是概念示意"
+  ],
+  "build_effort_hours": 23.5,
+  "risk_level": "中",
+  "best_for_team_if": "隊伍想認真打 Track 3，有人能把開放銀行、TSP 與銀行端風控講清楚；偏好「決定性規則＋可解釋模型、LLM 不做決策」這種評審信得過的設計；也能接受 B2B、銀行內部視角的故事（現場用手機推播與三欄比較讓它變具體）。"
+}

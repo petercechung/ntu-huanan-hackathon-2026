@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>先問一句 Ask-First · 臨櫃關懷 Copilot（Prototype）</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<nav class="proto-back" style="all:initial;display:flex;align-items:center;gap:10px;padding:8px 14px;background:#111827;color:#e5e7eb;font:14px/1.4 -apple-system,'PingFang TC','Noto Sans TC',sans-serif;position:relative;z-index:2147483000"><a href="../index.html" style="color:#fff;text-decoration:none;font-weight:600;padding:6px 12px;border-radius:999px;background:#374151;min-height:32px;display:inline-flex;align-items:center">← 回到 6 個 Prototype 比較頁</a><span style="opacity:.7;font-size:12px">Prototype · 全部為模擬資料</span></nav>
+
+<header class="topbar">
+  <div class="brand">
+    <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="var(--ink)"/><path d="M9 12.5a7 7 0 0 1 14 0c0 4-4.5 4.6-5.6 7.4" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><circle cx="16.6" cy="24.6" r="1.8" fill="var(--accent-l)"/></svg>
+    <div>
+      <div class="brand-name">先問一句 <span class="en">Ask-First</span></div>
+      <div class="brand-sub">示範銀行 Demo Bank · 臨櫃關懷 Copilot</div>
+    </div>
+  </div>
+  <nav class="tabs" role="tablist">
+    <button class="tab active" data-view="cockpit">臨櫃駕駛艙</button>
+    <button class="tab" data-view="audit">稽核紀錄</button>
+    <button class="tab" data-view="eval">評估（合成）</button>
+    <button class="tab" data-view="about">為什麼／合規</button>
+  </nav>
+  <div class="top-actions">
+    <button class="btn ghost" id="btnPhone" title="打開家屬手機（示意）">家屬手機</button>
+    <button class="btn demo" id="btnDemo">▶ Demo 模式</button>
+  </div>
+</header>
+
+<main>
+  <!-- ======================= 臨櫃駕駛艙 ======================= -->
+  <section class="view active" id="view-cockpit">
+    <div class="hero-line">
+      <strong>交易監控看得到錢；先問一句聽得到故事，</strong>並找出故事和錢對不上的地方。AI 只建議，按下去的永遠是行員。
+    </div>
+    <div class="persona-bar">
+      <div class="seg" id="personaSeg"></div>
+      <div class="persona-tools">
+        <label class="switch" title="跨行收款人只看得到共享警示名單（Tier B）；本行收款人才有開戶天數、匯入來源等第二類指標（Tier A）">
+          <span>收款人資料層級</span>
+          <select id="tierSel"><option value="">依實際</option><option value="A">假設本行（Tier A）</option><option value="B">跨行（Tier B）</option></select>
+        </label>
+        <label class="switch" title="年齡是可見、可調整的因子，不是隱藏的扣分">
+          <span>年齡權重</span><input type="range" id="ageW" min="0" max="100" step="10" value="50"><b id="ageWv">50%</b>
+        </label>
+        <button class="btn ghost sm" id="btnReset">重設案件</button>
+      </div>
+    </div>
+
+    <div class="grid">
+      <!-- 左：客戶與交易 -->
+      <div class="col col-left">
+        <article class="card" id="cardCustomer"></article>
+        <article class="card" id="cardPayee"></article>
+        <article class="card" id="cardContext">
+          <h3>交易前情境指標 <span class="muted">決定性規則</span></h3>
+          <ul class="ctx-list" id="ctxList"></ul>
+        </article>
+        <article class="card subtle" id="cardContact"></article>
+      </div>
+
+      <!-- 中：關懷對話 -->
+      <div class="col col-mid">
+        <article class="card" id="cardNotes">
+          <h3>關懷對話筆記 <span class="muted">行員輸入／口述，不錄音</span></h3>
+          <ol class="notes" id="notes"></ol>
+          <div class="chips" id="chips"></div>
+          <form class="note-form" id="noteForm" autocomplete="off">
+            <input id="noteInput" placeholder="輸入客戶說的話，例如：客戶說要先把錢放到安全帳戶" maxlength="120">
+            <button class="btn" type="submit">加入</button>
+          </form>
+        </article>
+
+        <article class="card nextq" id="cardNext"></article>
+
+        <article class="card llm" id="cardLLM">
+          <div class="llm-head">
+            <h3>建議說法</h3>
+            <span class="badge llm-badge">LLM（模擬回應）</span>
+            <button class="link" id="btnPrompt">看送出的 prompt ▾</button>
+          </div>
+          <div id="llmBody"></div>
+          <div class="prompt-box" id="promptBox" hidden></div>
+          <div class="llm-meta" id="llmMeta"></div>
+        </article>
+      </div>
+
+      <!-- 右：風險 -->
+      <div class="col col-right">
+        <article class="card risk" id="cardRisk">
+          <div class="gauge-wrap"><svg id="gauge" viewBox="0 0 240 140" aria-label="風險等級"></svg></div>
+          <div class="tier-line" id="tierLine"></div>
+          <div class="typo" id="typoBars"></div>
+        </article>
+        <article class="card actions" id="cardActions"></article>
+        <article class="card" id="cardContra"></article>
+        <article class="card" id="cardWhy">
+          <h3>為什麼？<span class="muted">每項證據的貢獻（拿掉它分數會降多少）</span></h3>
+          <ul class="why" id="whyList"></ul>
+        </article>
+        <article class="card" id="cardCite"></article>
+      </div>
+    </div>
+
+    <div class="compliance">
+      <span>人做決定（AI 只建議）</span><span>每個旗標附 165 依據</span><span>年齡可見、可調</span>
+      <span>只用行員筆記，不錄音</span><span>送 LLM 前本機遮蔽個資</span><span>暫緩依詐防條例／異常交易管理辦法</span>
+      <span>通知限指定聯絡人同意範圍（銀行法 §48）</span>
+    </div>
+  </section>
+
+  <!-- ======================= 稽核紀錄 ======================= -->
+  <section class="view" id="view-audit">
+    <div class="page-head">
+      <h2>稽核紀錄 <span class="muted">SHA-256 雜湊鏈，任何一筆被改都驗得出來</span></h2>
+      <div class="row-actions">
+        <button class="btn" id="btnVerify">驗證整條鏈</button>
+        <button class="btn ghost" id="btnTamper">模擬竄改第 2 筆</button>
+        <button class="btn ghost" id="btnExport">匯出 JSON</button>
+      </div>
+    </div>
+    <div class="verify-result" id="verifyResult"></div>
+    <div class="table-wrap"><table class="audit"><thead><tr><th>#</th><th>時間</th><th>角色</th><th>動作</th><th>內容</th><th>hash（前 12 碼）</th></tr></thead><tbody id="auditBody"></tbody></table></div>
+    <p class="note">紀錄只存風險標記、行員決定與案件碼，不存錄音、不存客戶原話以外的個資。正式版寫入行內 WORM 儲存，供警方與主管機關調閱。</p>
+  </section>
+
+  <!-- ======================= 評估 ======================= -->
+  <section class="view" id="view-eval">
+    <div class="page-head">
+      <h2>評估：提問策略比較 <span class="muted">合成資料 · 30 個案件（20 詐騙／10 正常）</span></h2>
+      <div class="row-actions">
+        <label class="switch"><span>被教唆否認比例</span><input type="range" id="lieR" min="0" max="90" step="10" value="40"><b id="lieV">40%</b></label>
+        <button class="btn ghost" id="btnReseed">重新抽樣</button>
+      </div>
+    </div>
+    <div class="warn-strip">⚠ 這組資料由同一團隊依規則產生，數字偏樂觀，只用來示範「方法」，不是成效宣稱。正式評估要改用另外生成、未參與調參的對話集。</div>
+    <div class="eval-grid">
+      <article class="card"><h3>平均提問題數</h3><svg id="chartQ" viewBox="0 0 420 200"></svg></article>
+      <article class="card"><h3>偵測率（詐騙案進入暫緩以上）</h3><svg id="chartR" viewBox="0 0 420 200"></svg></article>
+      <article class="card"><h3>誤報率（正常案被暫緩）</h3><svg id="chartF" viewBox="0 0 420 200"></svg></article>
+      <article class="card"><h3>解讀</h3><div id="evalText" class="eval-text"></div></article>
+    </div>
+  </section>
+
+  <!-- ======================= 為什麼／合規 ======================= -->
+  <section class="view" id="view-about">
+    <div class="about">
+      <h2>讓每一位行員，都問得出那一句對的問題</h2>
+      <p class="lead">臨櫃關懷提問目前多半照紙本提問單念。客戶被詐騙集團教過怎麼回答，行員問了被罵、只好退讓。先問一句把<strong>行員筆記</strong>即時轉成證據，找出<strong>「客戶說的故事」和「錢的去向」對不上</strong>的地方，挑出下一個最有鑑別力的問題，再用溫和的台灣口吻說出來。</p>
+      <div class="about-grid">
+        <article class="card">
+          <h3>業界已經有的（我們接上去，不重做）</h3>
+          <ul class="plain">
+            <li>交易端風險模型與收款帳戶預警（多家銀行已上線）</li>
+            <li>以被害樣態提示行員的模型、ATM 情境提問</li>
+            <li>指定聯絡人通知（2026 年已有二十餘家銀行提供）</li>
+            <li>共享的疑涉詐／警示帳戶名單</li>
+          </ul>
+        </article>
+        <article class="card accent">
+          <h3>先問一句新增的</h3>
+          <ul class="plain">
+            <li><b>故事 vs 金流矛盾偵測</b>：說要裝修，錢卻匯給今天新增的個人戶</li>
+            <li><b>「被教過的答案」偵測</b>：說法和 165 公告常見教唆說詞相似</li>
+            <li><b>下一題怎麼問</b>：以期望資訊增益挑題，LLM 只負責說得溫和</li>
+            <li><b>有憑據的觸發</b>：通知家屬時附上「為什麼」，而不是一句警告</li>
+          </ul>
+        </article>
+        <article class="card">
+          <h3>收款人資料分兩層（不誇大銀行看得到的）</h3>
+          <ul class="plain">
+            <li><b>Tier A 本行收款人</b>：開戶天數、多方匯入等第二類指標</li>
+            <li><b>Tier B 跨行收款人</b>：只有共享警示名單是否命中</li>
+            <li>Demo 的陳阿姨是 Tier B：名單沒命中，靠對話與客戶端訊號仍能升到「聯絡」</li>
+          </ul>
+        </article>
+        <article class="card">
+          <h3>家屬通知的設計：刻意不像詐騙</h3>
+          <ul class="plain">
+            <li>不含任何連結、不含金額與帳號</li>
+            <li>請家屬<b>自行</b>撥打官方客服並報 6 位數案件碼（HMAC 產生，可驗證）</li>
+            <li>家人間的通關密語只存在家人之間，銀行不知道也不傳送</li>
+            <li>按下通知的是行員，並寫入稽核紀錄</li>
+          </ul>
+        </article>
+        <article class="card">
+          <h3>試辦路徑</h3>
+          <ul class="plain">
+            <li>3 家分行、8 週 shadow mode，與現行提問單並行，不具暫緩權限</li>
+            <li>量測：每案關懷時間、行員退讓率、稽核完整度、對照組誤報率</li>
+            <li>之後再決定是否擴大</li>
+          </ul>
+        </article>
+        <article class="card">
+          <h3>合規一列</h3>
+          <ul class="plain">
+            <li>人做決定（金融業運用 AI 指引：人類監督、可解釋）</li>
+            <li>只用行員筆記／口述，不做環境錄音（個資法）</li>
+            <li>送 LLM 前本機遮蔽身分證、帳號、手機；正式版需行內或核可雲端</li>
+            <li>暫緩依詐欺犯罪危害防制條例、存款帳戶及其疑似不法或顯屬異常交易管理辦法</li>
+            <li>通知內容限指定聯絡人同意範圍（銀行法 §48）</li>
+          </ul>
+        </article>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- ======================= 家屬手機（示意） ======================= -->
+<aside class="phone" id="phone" aria-hidden="true">
+  <div class="phone-frame">
+    <div class="phone-status"><span>9:41</span><span class="notch"></span><span>5G ▮▮▮</span></div>
+    <div class="phone-app-head"><button class="phone-x" id="phoneClose" aria-label="關閉">✕</button><div><b>示範銀行</b><small>官方帳號（示意）</small></div></div>
+    <div class="phone-body" id="phoneBody"></div>
+  </div>
+  <div class="phone-caption">家屬手機（示意畫面，非任何真實通訊軟體）</div>
+</aside>
+
+<!-- 確認視窗 -->
+<div class="modal" id="modal" hidden><div class="modal-card" id="modalCard"></div></div>
+
+<!-- Demo 導覽列 -->
+<div class="demo-bar" id="demoBar" hidden>
+  <div class="demo-progress"><i id="demoProg"></i></div>
+  <div class="demo-inner">
+    <span class="demo-step" id="demoStep"></span>
+    <div class="demo-text"><b id="demoTitle"></b><span id="demoCap"></span></div>
+    <div class="demo-ctrl">
+      <button class="btn ghost sm" id="demoPrev" aria-label="上一步">◀</button>
+      <button class="btn ghost sm" id="demoPause">⏸ 暫停</button>
+      <button class="btn sm" id="demoNext">下一步 ▶</button>
+      <button class="btn ghost sm" id="demoExit" aria-label="離開 Demo">✕</button>
+    </div>
+  </div>
+</div>
+<div class="title-card" id="titleCard" hidden></div>
+
+<footer class="foot">Prototype · 全部為模擬資料 · 非真實銀行系統　|　先問一句 Ask-First · 不揪</footer>
+
+<script src="data.js"></script>
+<script src="engine.js"></script>
+<script src="eval.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
