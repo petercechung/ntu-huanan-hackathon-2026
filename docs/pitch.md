@@ -40,9 +40,14 @@ Demo 網址：`https://ntu-huanan-hackathon-2026.peter-genius1.workers.dev/lifep
 └───────────────────────────────────────────────────────────────────┘
 ```
 
-## 繳交清單（17:20 前）
+## 繳交清單（17:20 前，Google 表單需登入，上傳檔案時會記錄 Google 帳號）
 
-- [ ] Demo 影片上傳 YouTube／Loom（知道連結者可檢視）
-- [ ] 一頁簡報匯出 PDF
-- [ ] GitHub repo 改 public（改之前再確認沒有 `.env`：`git ls-files | grep -i env` 只應出現 `.env.example`）
-- [ ] 填主辦來信的繳交表單，賽道選 **AI Banking Agents**
+| 表單欄位 | 要填什麼 | 狀態 |
+|---|---|---|
+| Email | 隊長 Email（建議用報名時的 Email） | 待確認 |
+| 組別編號 | 待確認（AWS 組別代號是「不揪_5」） | 待確認 |
+| 團隊名稱 | 不揪 | ✓ |
+| 題目賽道 | **AI Banking Agents** | ✓ |
+| Demo 影片連結（≤ 3 分鐘） | YouTube（不公開）或 Loom，知道連結者可檢視 | 待錄 |
+| GitHub 儲存庫網址 | https://github.com/petercechung/ntu-huanan-hackathon-2026 （**繳交前要改成 public**） | 待改 public |
+| 一頁橫式簡報 PDF | 1 個 PDF，≤ 10 MB，橫式，報告 1 分鐘 | 待做 |
