@@ -1,6 +1,7 @@
 # 不揪 · 2026 臺大 × 華南 金融科技黑客松
 
-> 狀態：選題中。`site/` 裡有 6 個可點的 prototype，選定後把那一題做成完整作品。
+> **主提案：[LifePath 人生現金流 Agent](site/lifepath/)：幾歲可以退休？**（提案說明：[`docs/proposal.md`](docs/proposal.md)）
+> `site/` 另有 6 個早期候選 prototype，僅供參考。
 > 所有資料皆為模擬資料，介面中的「示範銀行」為虛構，非任何真實銀行系統。
 
 ## 6 個候選 prototype

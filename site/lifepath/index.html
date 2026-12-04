@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LifePath 人生現金流 Agent · 幾歲可以退休？（Prototype）</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div>
+    <h1>LifePath <span>人生現金流 Agent</span></h1>
+    <p class="sub">輸入未來的大筆收支、風險承受度和現有資產 → AI 排出資產配置，告訴你幾歲可以退休。</p>
+  </div>
+  <div class="top-actions">
+    <label class="switch"><input type="checkbox" id="advisorMode"> 顧問模式（理專／保險業務員）</label>
+    <span class="badge">示範銀行 · 模擬資料 · 非投資建議</span>
+  </div>
+</header>
+
+<main class="layout">
+  <!-- ============ INPUTS ============ -->
+  <section class="col inputs">
+    <details open class="card">
+      <summary><b>1</b> 基本資料</summary>
+      <div class="row"><label>年齡</label><input type="range" id="age" min="22" max="60"><output data-for="age"></output><span class="u">歲</span></div>
+      <div class="row"><label>目前生活費</label><input type="range" id="living" min="20" max="200" step="5"><output data-for="living"></output><span class="u">萬/年</span></div>
+      <div class="row"><label>退休後生活費</label><input type="range" id="retireSpend" min="20" max="200" step="5"><output data-for="retireSpend"></output><span class="u">萬/年</span></div>
+      <div class="row"><label>勞保＋勞退月領</label><input type="range" id="pension" min="0" max="8" step="0.1"><output data-for="pension"></output><span class="u">萬/月（65 歲起）</span></div>
+      <div class="row"><label>想在幾歲退休</label><input type="range" id="retireAge" min="40" max="70"><output data-for="retireAge"></output><span class="u">歲</span></div>
+      <p class="hint">金額都用「今天的錢」計算，會自動加上通膨。</p>
+    </details>
+
+    <details open class="card">
+      <summary><b>2</b> 你預期的薪資成長曲線（家庭年收入） <small>（直接拖曳圓點）</small></summary>
+      <svg id="salarySvg" viewBox="0 0 360 170" class="salary"></svg>
+      <div class="chips">
+        <button data-curve="steady">穩定成長</button>
+        <button data-curve="fast">前期快升、後期持平</button>
+        <button data-curve="flat">公職式平穩</button>
+        <button data-curve="startup">創業／高波動</button>
+      </div>
+    </details>
+
+    <details open class="card">
+      <summary><b>3</b> 未來現金流事件</summary>
+      <table class="events">
+        <thead><tr><th>事件</th><th>萬</th><th>從</th><th>到</th><th></th></tr></thead>
+        <tbody id="eventRows"></tbody>
+      </table>
+      <div class="chips" id="eventPresets">
+        <button data-ev="car">＋換車</button>
+        <button data-ev="kid">＋小孩教育</button>
+        <button data-ev="parents">＋孝親費</button>
+        <button data-ev="trip">＋每年旅遊</button>
+        <button data-ev="inherit">＋繼承收入</button>
+        <button data-ev="custom">＋自訂</button>
+      </div>
+      <p class="hint">「從＝到」是一次性事件；不同就是每年都發生。綠色是收入。</p>
+    </details>
+
+    <details open class="card">
+      <summary><b>4</b> 現有資產</summary>
+      <div class="assetgrid">
+        <fieldset><legend>金融資產（萬）</legend>
+          <label>台幣存款<input type="number" id="a_cash" min="0"></label>
+          <label>債券／債券基金<input type="number" id="a_bond" min="0"></label>
+          <label>台股<input type="number" id="a_twEq" min="0"></label>
+          <label>全球股票<input type="number" id="a_glEq" min="0"></label>
+        </fieldset>
+        <fieldset><legend>外幣（萬，台幣計）</legend>
+          <label>美元存款／資產<input type="number" id="a_usd" min="0"></label>
+        </fieldset>
+        <fieldset><legend>房地產（萬）</legend>
+          <label>市值<input type="number" id="a_reValue" min="0"></label>
+          <label>房貸餘額<input type="number" id="a_reMortgage" min="0"></label>
+          <label>房貸年繳<input type="number" id="a_mortgagePay" min="0"></label>
+          <label>房貸繳到幾歲<input type="number" id="a_payoffAge" min="0"></label>
+          <label>出租月租金<input type="number" id="a_rent" min="0" step="0.1"></label>
+        </fieldset>
+        <fieldset><legend>保險（萬）</legend>
+          <label>保單價值準備金<input type="number" id="a_insCV" min="0"></label>
+          <label>宣告利率 %<input type="number" id="a_insRate" step="0.05"></label>
+          <label>年繳保費<input type="number" id="a_premium" min="0"></label>
+          <label>保費繳到幾歲<input type="number" id="a_premiumUntil" min="0"></label>
+          <label>年金年領<input type="number" id="a_annuity" min="0"></label>
+          <label>年金起領歲<input type="number" id="a_annuityAge" min="0"></label>
+        </fieldset>
+      </div>
+    </details>
+
+    <details open class="card">
+      <summary><b>5</b> 風險承受度（KYC）</summary>
+      <div class="kyc">
+        <label>市場跌 20% 時你會？
+          <select id="q1"><option value="0">全部賣掉</option><option value="1">先觀望</option><option value="2">加碼買進</option></select></label>
+        <label>投資經驗
+          <select id="q2"><option value="0">只有存款</option><option value="1">基金／ETF 1–5 年</option><option value="2">股票 5 年以上</option></select></label>
+        <label>這筆錢多久不會用到？
+          <select id="q3"><option value="0">3 年內</option><option value="1">3–10 年</option><option value="2">10 年以上</option></select></label>
+      </div>
+      <p class="grade">風險屬性：<b id="gradeLabel"></b>，可承受商品風險等級最高 <b id="rrMax"></b></p>
+    </details>
+  </section>
+
+  <!-- ============ RESULTS ============ -->
+  <section class="col results">
+    <div class="kpis">
+      <div class="kpi main">
+        <div class="k-label">照建議配置，預估幾歲可以退休</div>
+        <div class="k-val"><span id="kP50">–</span><small>歲</small></div>
+        <div class="k-sub">一般市場（P50）· 市場很差時（P10）：<b id="kP10">–</b> 歲</div>
+      </div>
+      <div class="kpi">
+        <div class="k-label">照現在的配置</div>
+        <div class="k-val sm"><span id="kCurP50">–</span><small>歲</small></div>
+        <div class="k-sub">P10：<b id="kCurP10">–</b> 歲</div>
+      </div>
+      <div class="kpi">
+        <div class="k-label"><span id="kRetireAgeLbl"></span> 歲退休，錢夠用到 95 歲的機率</div>
+        <div class="k-val sm"><span id="kSuccCur">–</span> → <span id="kSucc" class="good">–</span></div>
+        <div class="k-sub">現況 → 建議配置</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-h"><h2>淨資產走勢（今天的幣值）</h2>
+        <div class="legend"><i class="lg band"></i>P10–P90 <i class="lg p50"></i>建議配置 P50 <i class="lg cur"></i>現況 P50</div></div>
+      <svg id="fan" viewBox="0 0 680 280" class="fan"></svg>
+      <p class="hint" id="fanNote"></p>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <h2>建議資產配置 <small id="allocAge"></small></h2>
+        <table class="alloc"><thead><tr><th>類別</th><th>現況</th><th>建議</th><th>建議商品</th></tr></thead><tbody id="allocRows"></tbody></table>
+        <p class="hint">越接近退休，股票比例自動降低；房地產與保險不列入可調整部位。</p>
+      </div>
+      <div class="card">
+        <h2>現金流怎麼配（專款專用）</h2>
+        <table class="buckets"><thead><tr><th>水桶</th><th>要從存款動用</th><th>用途</th></tr></thead><tbody id="bucketRows"></tbody></table>
+        <p class="hint">只算「當年收入不夠付」的部分（今天的錢）。近期要用的錢不放股票，避免剛好遇到大跌。</p>
+      </div>
+    </div>
+
+    <div class="card ai">
+      <div class="card-h"><h2>🤖 AI 白話說明</h2><button id="aiExplain" class="primary">產生說明</button></div>
+      <div id="aiOut" class="ai-out">按「產生說明」，AI 會用上面的數字講給客戶聽。AI 只負責解釋，數字一律來自下方可驗算的引擎。</div>
+      <div class="ask"><input id="aiAsk" placeholder="問問看：如果晚 3 年買房呢？退休生活費降到 40 萬呢？"><button id="aiAskBtn">問</button></div>
+    </div>
+
+    <!-- Advisor mode -->
+    <div class="card advisor" id="advisorPanel" hidden>
+      <div class="card-h"><h2>🏦 銀行商品架（顧問模式）</h2><small>主推商品會優先放進建議，但超過客戶風險等級的一律擋下</small></div>
+      <table class="shelf"><thead><tr><th>主推</th><th>商品</th><th>類別</th><th>風險</th><th>適合度</th><th></th></tr></thead><tbody id="shelfRows"></tbody></table>
+      <div class="addprod">
+        <input id="np_name" placeholder="新增商品名稱（例：某某全球 ETF）">
+        <select id="np_cls"><option value="cash">現金</option><option value="bond">債券</option><option value="twEq">台股</option><option value="glEq">全球股票</option><option value="usd">外幣</option><option value="ins">年金險</option></select>
+        <select id="np_rr"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option></select>
+        <button id="np_add">上架</button>
+      </div>
+      <div class="annuity">
+        <h3>保險試算：投入年金險</h3>
+        <div class="row"><label>一次投入</label><input type="range" id="annX" min="0" max="500" step="10" value="200"><output id="annXo"></output><span class="u">萬</span></div>
+        <p id="annResult" class="hint"></p>
+      </div>
+      <h3>會談紀錄</h3>
+      <textarea id="notes" placeholder="理專備註：客戶 38 歲前想買房，教育金優先……"></textarea>
+      <button id="summaryBtn">產生會談摘要</button>
+      <pre id="summaryOut" class="summary" hidden></pre>
+    </div>
+
+    <details class="card verify">
+      <summary>🔍 自己驗算（給評審）</summary>
+      <div class="vgrid">
+        <label>亂數種子<input type="number" id="seed"></label>
+        <label>模擬路徑數<select id="paths"><option>500</option><option selected>1000</option><option>2000</option></select></label>
+        <label class="cb"><input type="checkbox" id="zeroVol"> 波動設為 0（P10＝P50＝P90）</label>
+      </div>
+      <table class="assump"><thead><tr><th>資產</th><th>年化報酬 %</th><th>波動 %</th></tr></thead><tbody id="assumpRows"></tbody></table>
+      <div class="row"><label>通膨 %</label><input type="number" id="infl" step="0.1"></div>
+      <div class="vbtns"><button id="selfTest">引擎自我驗算</button><button id="csvBtn">下載每年 P10/P50/P90（CSV）</button></div>
+      <pre id="selfTestOut" class="summary"></pre>
+      <p class="hint">報酬、波動是示範假設（非預測），上線時換成銀行投研部門的長期資本市場假設。同樣的輸入＋種子一定得到同樣的結果。</p>
+    </details>
+  </section>
+</main>
+<footer>LifePath · 2026 臺大 × 華南 金融科技黑客松 · 團隊「不揪」· 模擬試算，非投資建議 · 所有客戶資料皆為虛構</footer>
+<script src="../shared/llm.js"></script>
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
