@@ -7,95 +7,176 @@
 @page { size: 1600px 900px; margin: 0; }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html, body { width: 1600px; height: 900px; }
-body { background: #FAFAF7; color: #14171F; font-family: -apple-system, "PingFang TC", "Noto Sans TC", "Helvetica Neue", sans-serif; font-feature-settings: "tnum"; padding: 56px 64px 40px; display: grid; grid-template-rows: auto 1fr auto; gap: 28px; }
-.label { font-size: 13px; letter-spacing: .14em; color: #5B6270; text-transform: uppercase; font-weight: 600; }
-header { display: grid; grid-template-columns: 1fr auto; align-items: end; border-bottom: 1px solid #14171F; padding-bottom: 22px; }
-h1 { font-size: 52px; font-weight: 700; letter-spacing: -.01em; line-height: 1.1; }
-h1 span { color: #1F3A68; }
-.lede { font-size: 22px; color: #343A46; margin-top: 10px; }
-.meta { text-align: right; font-size: 15px; color: #5B6270; line-height: 1.7; }
-.meta b { color: #14171F; }
-main { display: grid; grid-template-columns: 1fr 1.35fr 1fr; gap: 0; }
-section { padding: 0 32px; border-left: 1px solid #D9DBD4; }
+body { background: #F7F6F2; color: #15181F; font-family: -apple-system, "PingFang TC", "Noto Sans TC", sans-serif; font-feature-settings: "tnum"; padding: 44px 56px 30px; display: grid; grid-template-rows: auto 1fr auto auto; gap: 22px; }
+:root { --navy: #1F3A68; --red: #B3362C; --mute: #646A75; --line: #DAD8CF; --soft: #ECEAE2; }
+header { display: grid; grid-template-columns: 1fr auto; align-items: end; }
+.kicker { font-size: 13px; letter-spacing: .16em; color: var(--mute); font-weight: 600; }
+h1 { font-size: 44px; font-weight: 800; letter-spacing: -.01em; margin-top: 6px; line-height: 1.15; }
+h1 em { font-style: normal; color: var(--red); }
+.meta { text-align: right; font-size: 14px; color: var(--mute); line-height: 1.6; }
+.meta b { color: #15181F; font-size: 22px; letter-spacing: .04em; }
+
+main { display: grid; grid-template-columns: 1fr 1.08fr 1fr; gap: 0; border-top: 2px solid #15181F; }
+section { padding: 18px 28px 0; border-left: 1px solid var(--line); display: flex; flex-direction: column; }
 section:first-child { padding-left: 0; border-left: none; }
 section:last-child { padding-right: 0; }
-h2 { font-size: 22px; font-weight: 700; margin: 8px 0 16px; }
-p, li { font-size: 17px; line-height: 1.6; color: #2A2F3A; }
-ol, ul { list-style: none; }
-li { padding: 10px 0; border-top: 1px solid #E6E7E1; }
-li:first-child { border-top: none; padding-top: 0; }
-li b { color: #14171F; }
-.step { display: inline-block; width: 26px; font-weight: 700; color: #1F3A68; }
-.figs { display: grid; grid-template-columns: 1fr 1fr; gap: 0; margin: 4px 0 18px; border-top: 1px solid #14171F; }
-.fig { padding: 14px 0 12px; border-bottom: 1px solid #E6E7E1; }
-.fig:nth-child(odd) { padding-right: 16px; }
-.fig:nth-child(even) { padding-left: 16px; border-left: 1px solid #E6E7E1; }
-.num { font-size: 40px; font-weight: 700; line-height: 1.1; letter-spacing: -.01em; }
-.num small { font-size: 18px; font-weight: 600; margin-left: 2px; }
-.risk { color: #A2322B; }
-.ok { color: #2F6B4F; }
-.cap { font-size: 14px; color: #5B6270; margin-top: 4px; line-height: 1.45; }
-.rx { font-size: 16px; line-height: 1.6; background: #F1F2EC; border-left: 3px solid #1F3A68; padding: 12px 16px; }
-.src { font-size: 13px; color: #5B6270; margin-top: 12px; line-height: 1.5; }
-footer { display: flex; justify-content: space-between; font-size: 14px; color: #5B6270; border-top: 1px solid #D9DBD4; padding-top: 14px; }
-footer b { color: #14171F; font-weight: 600; }
+.no { font-size: 13px; font-weight: 700; letter-spacing: .14em; color: var(--navy); }
+.no span { color: var(--mute); font-weight: 600; margin-left: 8px; letter-spacing: .1em; }
+h2 { font-size: 25px; font-weight: 800; line-height: 1.3; margin: 8px 0 12px; }
+p.s { font-size: 15.5px; line-height: 1.6; color: #2C313B; }
+p.s b { color: #15181F; }
+
+/* 01 chart */
+.chart { width: 100%; height: auto; margin: 6px 0 4px; }
+.chart .gl { stroke: #E4E2DA; stroke-width: 1; }
+.chart .zero { stroke: #15181F; stroke-width: 1.2; }
+.chart .ax { font-size: 10px; fill: var(--mute); }
+.chart .band { fill: rgba(31,58,104,.10); }
+.chart .ex { fill: none; stroke: #8E939C; stroke-width: 2; stroke-dasharray: 5 4; }
+.chart .p50 { fill: none; stroke: var(--navy); stroke-width: 2; }
+.chart .p10 { fill: none; stroke: var(--red); stroke-width: 2.4; }
+.chart .mk { stroke-width: 1; stroke-dasharray: 2 3; }
+.chart .mk.r { stroke: var(--red); } .chart .mk.g { stroke: #8E939C; }
+.chart .ann { font-size: 11px; font-weight: 700; } .chart .ann.r { fill: var(--red); } .chart .ann.g { fill: #6E737C; }
+.legend { display: flex; gap: 14px; font-size: 12px; color: var(--mute); margin-bottom: 12px; }
+.legend i { display: inline-block; width: 18px; height: 0; border-top: 2.4px solid; vertical-align: middle; margin-right: 5px; }
+.pains { list-style: none; border-top: 1px solid var(--line); }
+.pains li { font-size: 15px; line-height: 1.5; padding: 10px 0; border-bottom: 1px solid var(--line); color: #2C313B; display: grid; grid-template-columns: 22px 1fr; }
+.pains li::before { content: "—"; color: var(--mute); }
+
+/* 02 mechanism */
+.mech { display: grid; grid-template-columns: 150px 26px 1fr; align-items: stretch; margin: 4px 0 14px; }
+.src { background: #15181F; color: #fff; border-radius: 3px; padding: 14px 14px; display: flex; flex-direction: column; justify-content: center; }
+.src small { font-size: 11.5px; color: #B9BDC6; line-height: 1.45; }
+.src b { font-size: 30px; font-weight: 800; color: #FF8A7E; margin: 4px 0 2px; }
+.src span { font-size: 13px; }
+.arrow { display: flex; align-items: center; justify-content: center; color: var(--mute); font-size: 18px; }
+.fx { display: grid; grid-template-rows: repeat(3, 1fr); gap: 6px; }
+.fx div { border: 1px solid var(--line); background: #fff; border-radius: 3px; padding: 9px 12px; display: grid; grid-template-columns: 40px 1fr auto; align-items: center; gap: 8px; }
+.fx b { font-size: 15px; }
+.fx code { font: 13px/1.4 -apple-system, "PingFang TC", sans-serif; color: #3A404B; }
+.fx em { font-style: normal; font-weight: 800; color: var(--red); font-size: 16px; white-space: nowrap; }
+.tiers { display: grid; grid-template-columns: 1fr; gap: 0; border-top: 1px solid var(--line); }
+.tier { display: grid; grid-template-columns: 92px 1fr; gap: 10px; padding: 11px 0; border-bottom: 1px solid var(--line); align-items: center; }
+.tier .bar { height: 26px; border-radius: 2px; display: flex; align-items: center; padding: 0 9px; color: #fff; font-size: 13px; font-weight: 700; }
+.tier p { font-size: 13.5px; line-height: 1.4; color: #2C313B; }
+.b1 { background: var(--navy); } .b2 { background: #5C7398; } .b3 { background: #A9B4C6; color: #15181F !important; }
+
+/* 03 pipeline */
+.pipe { list-style: none; position: relative; margin-top: 2px; }
+.pipe::before { content: ""; position: absolute; left: 13px; top: 14px; bottom: 18px; width: 2px; background: var(--line); }
+.pipe li { position: relative; display: grid; grid-template-columns: 28px 1fr; gap: 12px; padding: 0 0 17px; }
+.pipe .dot { width: 28px; height: 28px; border-radius: 50%; background: #fff; border: 2px solid var(--navy); color: var(--navy); font-weight: 800; font-size: 13px; display: grid; place-items: center; z-index: 1; }
+.pipe li.ai .dot { background: var(--navy); color: #fff; }
+.pipe h3 { font-size: 16px; font-weight: 800; line-height: 1.3; margin-top: 3px; }
+.pipe h3 small { font-size: 12px; font-weight: 600; color: var(--mute); margin-left: 6px; }
+.pipe p { font-size: 13.5px; line-height: 1.45; color: #3A404B; margin-top: 2px; }
+
+/* bottom band */
+.band { display: grid; grid-template-columns: 1.25fr 1fr 1fr; gap: 0; background: #fff; border: 1px solid var(--line); border-radius: 4px; }
+.band > div { padding: 14px 22px; border-left: 1px solid var(--line); }
+.band > div:first-child { border-left: none; }
+.band .k { font-size: 12px; letter-spacing: .14em; color: var(--mute); font-weight: 700; margin-bottom: 8px; }
+.nums { display: grid; grid-template-columns: repeat(4, auto); gap: 18px; justify-content: start; }
+.n b { display: block; font-size: 26px; font-weight: 800; line-height: 1.1; letter-spacing: -.01em; }
+.n b.r { color: var(--red); } .n b.g { color: #2F6B4F; }
+.n small { font-size: 12px; color: var(--mute); }
+.chk { list-style: none; font-size: 13.5px; line-height: 1.6; color: #2C313B; }
+.chk li::before { content: "✓"; color: #2F6B4F; font-weight: 800; margin-right: 7px; }
+footer { display: flex; justify-content: space-between; font-size: 13px; color: var(--mute); }
+footer b { color: #15181F; font-weight: 600; }
 </style>
 </head>
 <body>
 <header>
   <div>
-    <div class="label">AI Banking Agents · 為華南銀行設計的概念提案</div>
-    <h1>週轉雷達 2.0 <span>中小企業現金配置 Agent</span></h1>
-    <p class="lede">用上市客戶的真實月營收，提前看見週轉缺口，並直接告訴老闆：錢該怎麼放、缺口怎麼補。</p>
+    <div class="kicker">AI BANKING AGENTS · 為華南銀行設計的中小企業現金配置 AGENT</div>
+    <h1>週轉雷達 2.0　賺錢的公司，也會<em>在發薪前缺錢</em></h1>
   </div>
-  <div class="meta">團隊 <b>不揪</b><br>2026 臺大 × 華南 金融科技黑客松</div>
+  <div class="meta"><b>不揪</b><br>2026 臺大 × 華南 金融科技黑客松</div>
 </header>
 
 <main>
   <section>
-    <div class="label">問題</div>
-    <h2>發薪前幾天，才發現缺錢</h2>
-    <ul>
-      <li>10–50 人的供應商用 Excel 管現金，只看「平均」入帳日。</li>
-      <li>大客戶營收下滑時，付款會變慢、訂單會縮，<b>但 Excel 看不到</b>。</li>
-      <li>缺錢時只能找家人或民間借貸；銀行 RM 往往比老闆更晚知道。</li>
+    <div class="no">01<span>動機</span></div>
+    <h2>缺錢不是因為賺不夠，<br>是錢進來的時間不對</h2>
+    <svg viewBox="0 0 430 230" class="chart">
+<line x1="40" x2="422" y1="204" y2="204" class="gl"/><text x="34" y="208" class="ax" text-anchor="end">-800</text><line x1="40" x2="422" y1="166" y2="166" class="gl"/><text x="34" y="170" class="ax" text-anchor="end">-400</text><line x1="40" x2="422" y1="128" y2="128" class="zero"/><text x="34" y="132" class="ax" text-anchor="end">0</text><line x1="40" x2="422" y1="90" y2="90" class="gl"/><text x="34" y="94" class="ax" text-anchor="end">400</text><line x1="40" x2="422" y1="52" y2="52" class="gl"/><text x="34" y="56" class="ax" text-anchor="end">800</text><line x1="40" x2="422" y1="14" y2="14" class="gl"/><text x="34" y="18" class="ax" text-anchor="end">1200</text><text x="40" y="222" class="ax" text-anchor="middle">12/7</text><text x="90.93333333333334" y="222" class="ax" text-anchor="middle">1/4</text><text x="141.86666666666667" y="222" class="ax" text-anchor="middle">2/1</text><text x="205.53333333333333" y="222" class="ax" text-anchor="middle">3/8</text><text x="256.4666666666667" y="222" class="ax" text-anchor="middle">4/5</text><text x="307.4" y="222" class="ax" text-anchor="middle">5/3</text><text x="371.06666666666666" y="222" class="ax" text-anchor="middle">6/7</text><text x="422" y="222" class="ax" text-anchor="middle">7/5</text>
+<path d="M40.0,78.6L52.7,87.7L65.5,91.3L78.2,86.0L90.9,83.4L103.7,61.4L116.4,91.0L129.1,115.0L141.9,97.8L154.6,85.3L167.3,92.8L180.1,67.0L192.8,104.3L205.5,59.6L218.3,119.5L231.0,121.6L243.7,124.8L256.5,119.5L269.2,90.6L281.9,93.1L294.7,116.8L307.4,103.3L320.1,71.8L332.9,68.3L345.6,98.8L358.3,99.7L371.1,68.1L383.8,65.6L396.5,65.1L409.3,71.5L422.0,63.2L422.0,132.2L409.3,140.6L396.5,117.4L383.8,123.7L371.1,144.2L358.3,171.7L345.6,152.5L332.9,126.2L320.1,153.7L307.4,172.3L294.7,165.6L281.9,150.5L269.2,171.0L256.5,189.7L243.7,187.8L231.0,174.8L218.3,176.8L205.5,145.1L192.8,173.2L180.1,105.3L167.3,146.1L154.6,170.6L141.9,168.3L129.1,154.7L116.4,141.2L103.7,111.2L90.9,140.6L78.2,150.6L65.5,91.3L52.7,87.7L40.0,78.6Z" class="band"/>
+<path d="M40.0,78.6L52.7,87.7L65.5,91.3L78.2,36.6L90.9,55.1L103.7,61.8L116.4,91.8L129.1,40.7L141.9,59.2L154.6,89.6L167.3,98.7L180.1,16.9L192.8,67.3L205.5,67.3L218.3,133.4L231.0,137.0L243.7,84.1L256.5,102.6L269.2,109.3L281.9,115.4L294.7,62.4L307.4,80.9L320.1,87.5L332.9,90.0L345.6,89.9L358.3,71.4L371.1,71.4L383.8,80.5L396.5,84.1L409.3,28.8L422.0,47.3" class="ex"/>
+<path d="M40.0,78.6L52.7,87.7L65.5,91.3L78.2,122.1L90.9,104.5L103.7,111.2L116.4,92.1L129.1,148.7L141.9,136.1L154.6,134.4L167.3,97.5L180.1,98.9L192.8,141.9L205.5,107.8L218.3,131.4L231.0,128.4L243.7,158.2L256.5,151.8L269.2,136.4L281.9,102.3L294.7,145.6L307.4,140.8L320.1,115.7L332.9,81.7L345.6,131.9L358.3,136.2L371.1,105.9L383.8,98.2L396.5,78.2L409.3,106.2L422.0,94.1" class="p50"/>
+<path d="M40.0,78.6L52.7,87.7L65.5,91.3L78.2,150.6L90.9,140.6L103.7,111.2L116.4,141.2L129.1,154.7L141.9,168.3L154.6,170.6L167.3,146.1L180.1,105.3L192.8,173.2L205.5,145.1L218.3,176.8L231.0,174.8L243.7,187.8L256.5,189.7L269.2,171.0L281.9,150.5L294.7,165.6L307.4,172.3L320.1,153.7L332.9,126.2L345.6,152.5L358.3,171.7L371.1,144.2L383.8,123.7L396.5,117.4L409.3,140.6L422.0,132.2" class="p10"/>
+<line x1="78.2" x2="78.2" y1="14" y2="204" class="mk r"/>
+<line x1="218.26666666666668" x2="218.26666666666668" y1="14" y2="204" class="mk g"/>
+<text x="82.2" y="24" class="ann r">12/28 雷達看到缺口</text>
+<text x="222.26666666666668" y="40" class="ann g">3/15 Excel 才看到</text>
+</svg>
+    <div class="legend"><span><i style="border-color:#8E939C;border-top-style:dashed"></i>Excel 平均法</span><span><i style="border-color:#1F3A68"></i>一般情況 P50</span><span><i style="border-color:#B3362C"></i>最壞一成 P10</span></div>
+    <ul class="pains">
+      <li>10–50 人的供應商用 Excel 管現金，只看「平均」幾天入帳</li>
+      <li>大客戶衰退時會晚付、砍單；平均值把這些風險抹平了</li>
+      <li>等到發現缺錢才找銀行，常常只剩民間借貸可選</li>
     </ul>
-    <div class="label" style="margin-top:22px">三個步驟</div>
-    <ol style="margin-top:10px">
-      <li><span class="step">1</span><b>讀訊號</b>：客戶（上市公司）每月營收公告 → 付款延遲與砍單機率</li>
-      <li><span class="step">2</span><b>算缺口</b>：1,000 條路徑 × 52 週現金模擬，P10／P50</li>
-      <li><span class="step">3</span><b>開處方</b>：三個水位怎麼配、缺口怎麼補、未來 13 週先做什麼</li>
+  </section>
+
+  <section>
+    <div class="no">02<span>原理</span></div>
+    <h2>供應商的風險，藏在買方的公開營收裡</h2>
+    <div class="mech">
+      <div class="src"><small>上市買方月營收<br>（證交所公告，每月 10 日前）</small><b>−24.9%</b><span>正崴 10 月年增率</span></div>
+      <div class="arrow">→</div>
+      <div class="fx">
+        <div><b>晚付</b><code>5 天 + 6 天 × 每衰退 10%<br>＋ 隨機延遲</code><em>≈ 20 天</em></div>
+        <div><b>砍單</b><code>訂單 × (1 − 0.8 × 衰退幅度)<br>＋ 每月隨機波動</code><em>−20%</em></div>
+        <div><b>倒帳</b><code>年減超過 20% 才啟用<br>一年機率 3% 起</code><em>尾端風險</em></div>
+      </div>
+    </div>
+    <p class="s" style="margin-bottom:10px">再依「缺口出現的時間」，把錢分成三層水位：</p>
+    <div class="tiers">
+      <div class="tier"><div class="bar b1">營運水位</div><p><b>活存</b>：撐過未來 13 週最壞一成的累積缺口</p></div>
+      <div class="tier"><div class="bar b2">預備水位</div><p><b>貨幣基金、短定存</b>：13–52 週的缺口＋安全邊際</p></div>
+      <div class="tier"><div class="bar b3">可投資</div><p>剩下的錢才依企業風險等級配置；<b>超過等級的商品不放進建議</b></p></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="no">03<span>方法</span></div>
+    <h2>從公開資料到一張可執行的處方</h2>
+    <ol class="pipe">
+      <li><div class="dot">1</div><div><h3>讀訊號<small>真實資料</small></h3><p>證交所 OpenAPI 上市公司月營收（1,091 家），算出每個買方的年增率</p></div></li>
+      <li><div class="dot">2</div><div><h3>模擬<small>1,000 條路徑 × 52 週</small></h3><p>每張發票的晚付、每月訂單、美元匯率、倒帳同時抽樣，逐週滾動現金</p></div></li>
+      <li><div class="dot">3</div><div><h3>量缺口<small>看 P10，不看平均</small></h3><p>十次裡最差的一次：哪一週開始缺、缺多少、缺幾週</p></div></li>
+      <li><div class="dot">4</div><div><h3>開處方<small>同一把台幣成本尺</small></h3><p>先重新配置三層水位；仍不夠的部分，比較額度、週轉金、應收帳款承購的成本與補後缺錢機率</p></div></li>
+      <li class="ai"><div class="dot">AI</div><div><h3>說明與交接<small>Amazon Bedrock</small></h3><p>AI 只把結果講成白話、整理成 RM 的授信前置包；<b>數字一律來自引擎，AI 不產生數字</b></p></div></li>
     </ol>
   </section>
-
-  <section>
-    <div class="label">Demo 情境（客戶營收為證交所真實資料）</div>
-    <h2>主要客戶正崴 10 月營收年減 24.87%</h2>
-    <div class="figs">
-      <div class="fig"><div class="num risk">12/28</div><div class="cap">照現在的放法，這週起活存可能不夠付</div></div>
-      <div class="fig"><div class="num risk">649<small>萬</small></div><div class="cap">最壞情況（P10）的缺口</div></div>
-      <div class="fig"><div class="num">11<small>週</small></div><div class="cap">比 Excel 平均法更早發現（Excel 要到 3/15）</div></div>
-      <div class="fig"><div class="num ok">89% → 10%</div><div class="cap">照處方調整後，最高缺錢機率</div></div>
-    </div>
-    <div class="rx"><b>處方</b>：定存 330 萬、美元存款 180 萬、貨幣基金 100 萬搬回活存；預備水位不足的 470 萬，用「既有額度＋短期週轉金」補，成本約 NT$30,250，缺錢機率再降到 3%。融資方案一律用同一把台幣成本尺比較，民間借貸只列為對照。</div>
-  </section>
-
-  <section>
-    <div class="label">給銀行的價值</div>
-    <h2>RM 提早介入，客戶不必借民間</h2>
-    <ul>
-      <li><b>貸後預警</b>：客戶的買方一公告營收，就重算轄下 SME 的現金風險。</li>
-      <li><b>授信前置包</b>：缺口金額、期間、來源一鍵整理給 RM。</li>
-      <li><b>適合度守門</b>：超過企業風險等級的商品不會放進建議。</li>
-      <li><b>交叉經營</b>：存款、外幣、應收帳款承購、週轉金在同一份處方裡。</li>
-    </ul>
-    <div class="label" style="margin-top:22px">評審可以自己驗證</div>
-    <ul style="margin-top:10px">
-      <li>上市公司營收來自證交所 OpenAPI，可到公開資訊觀測站核對。</li>
-      <li>固定亂數種子可重現；內建自我驗算與 CSV 下載。AI 只負責白話說明，不產生數字。</li>
-    </ul>
-  </section>
 </main>
+
+<div class="band">
+  <div>
+    <div class="k">DEMO 結果　DEMO-大里精密（虛構企業，買方營收為真實資料）</div>
+    <div class="nums">
+      <div class="n"><b class="r">12/28</b><small>可能付不出錢的第一週</small></div>
+      <div class="n"><b>早 11 週</b><small>比 Excel 平均法</small></div>
+      <div class="n"><b class="r">649 萬</b><small>最壞一成的缺口</small></div>
+      <div class="n"><b class="g">89% → 3%</b><small>缺錢機率，成本約 3 萬</small></div>
+    </div>
+  </div>
+  <div>
+    <div class="k">評審可以自己驗證</div>
+    <ul class="chk">
+      <li>波動與延遲設 0 → 模擬結果 = 手算累加</li>
+      <li>固定亂數種子，重跑結果完全相同；可下載 CSV</li>
+    </ul>
+  </div>
+  <div>
+    <div class="k">給銀行的價值</div>
+    <ul class="chk">
+      <li>買方一公告營收，就重算轄下客戶的現金風險</li>
+      <li>RM 在客戶缺錢前介入：存款、外幣、週轉金一次談</li>
+    </ul>
+  </div>
+</div>
 
 <footer>
   <span>Demo：<b>ntu-huanan-hackathon-2026.peter-genius1.workers.dev/radar/</b>　·　GitHub：<b>github.com/petercechung/ntu-huanan-hackathon-2026</b></span>
